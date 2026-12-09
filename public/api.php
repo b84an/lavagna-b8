@@ -100,8 +100,10 @@ function currentUser(Store $store): ?array
     }
     $users = $store->users();
     $u = $users[$name] ?? null;
-    if (!$u || !empty($u['disabled'])) {
-        unset($_SESSION['user']);
+    // La sessione vale solo per la "versione" dell'account con cui si è entrati: cambio password,
+    // reset, sospensione o ricreazione dell'utente chiudono le sessioni già aperte.
+    if (!$u || !empty($u['disabled']) || !hash_equals((string) ($u['sv'] ?? ''), (string) ($_SESSION['sv'] ?? ''))) {
+        unset($_SESSION['user'], $_SESSION['sv']);
         return null;
     }
     return ['name' => $name, 'admin' => !empty($u['admin']), 'quota_mb' => (int) ($u['quota_mb'] ?? 0)];
@@ -160,22 +162,32 @@ switch ($action) {
 
     case 'login':
         if ($method !== 'POST') fail('Metodo non valido', 405);
-        if ($store->tooManyAttempts($clientIp, (int) $config['login_attempts'])) {
-            fail('Troppi tentativi: riprova tra 15 minuti', 429);
-        }
         $name = strtolower(str($body, 'username'));
         $pass = (string) ($body['password'] ?? '');
-        $users = $store->users();
-        $u = $users[$name] ?? null;
-        // Verifica sempre un hash, anche per utenti inesistenti, per non rivelare quali esistono.
-        $hash = $u['hash'] ?? password_hash(random_bytes(12), PASSWORD_DEFAULT);
-        if (!$u || !empty($u['disabled']) || !password_verify($pass, $hash)) {
-            $store->recordFailure($clientIp);
-            fail('Nome utente o password non corretti', 401);
-        }
-        $store->clearFailures($clientIp);
+        // Controllo del limite, verifica e registrazione del tentativo avvengono sotto lock:
+        // richieste parallele non possono superare il numero di tentativi consentiti.
+        $sv = $store->locked(function () use ($store, $clientIp, $config, $name, $pass) {
+            if ($store->tooManyAttempts($clientIp, (int) $config['login_attempts'])) {
+                fail('Troppi tentativi: riprova tra 15 minuti', 429);
+            }
+            $users = $store->users();
+            $u = $users[$name] ?? null;
+            // Verifica sempre un hash, anche per utenti inesistenti, per non rivelare quali esistono.
+            $hash = $u['hash'] ?? password_hash(random_bytes(12), PASSWORD_DEFAULT);
+            if (!$u || !empty($u['disabled']) || !password_verify($pass, $hash)) {
+                $store->recordFailure($clientIp);
+                fail('Nome utente o password non corretti', 401);
+            }
+            $store->clearFailures($clientIp);
+            if (empty($u['sv'])) {
+                $users[$name]['sv'] = bin2hex(random_bytes(8));
+                $store->saveUsers($users);
+            }
+            return $users[$name]['sv'];
+        });
         session_regenerate_id(true);
         $_SESSION['user'] = $name;
+        $_SESSION['sv'] = $sv;
         $_SESSION['csrf'] = bin2hex(random_bytes(16));
         $me = currentUser($store);
         $me['used'] = $store->usedBytes($name);
@@ -199,8 +211,11 @@ switch ($action) {
                 fail('La password attuale non è corretta', 403);
             }
             $users[$me['name']]['hash'] = password_hash($new, PASSWORD_DEFAULT);
+            $users[$me['name']]['sv'] = bin2hex(random_bytes(8));
             $store->saveUsers($users);
+            $_SESSION['sv'] = $users[$me['name']]['sv'];
         });
+        session_regenerate_id(true);
         out(['ok' => true]);
 
     case 'list':
@@ -353,6 +368,7 @@ switch ($action) {
                 'created'  => now(),
                 'quota_mb' => max(0, (int) ($body['quota_mb'] ?? $config['default_quota_mb'])),
                 'disabled' => false,
+                'sv'       => bin2hex(random_bytes(8)),
             ];
             $store->saveUsers($users);
         });
@@ -368,11 +384,15 @@ switch ($action) {
             if (isset($body['password']) && $body['password'] !== '') {
                 if (strlen((string) $body['password']) < 8) fail('La password deve avere almeno 8 caratteri');
                 $users[$name]['hash'] = password_hash((string) $body['password'], PASSWORD_DEFAULT);
+                $users[$name]['sv'] = bin2hex(random_bytes(8));
             }
             if (isset($body['quota_mb'])) $users[$name]['quota_mb'] = max(0, (int) $body['quota_mb']);
             if ($name !== $admin['name']) {
                 if (isset($body['admin'])) $users[$name]['admin'] = (bool) $body['admin'];
-                if (isset($body['disabled'])) $users[$name]['disabled'] = (bool) $body['disabled'];
+                if (isset($body['disabled'])) {
+                    $users[$name]['disabled'] = (bool) $body['disabled'];
+                    $users[$name]['sv'] = bin2hex(random_bytes(8));
+                }
             }
             $store->saveUsers($users);
         });

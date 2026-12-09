@@ -62,6 +62,7 @@ switch ($cmd) {
                 'created' => date('c'),
                 'quota_mb' => (int) ($opts['spazio'] ?? $config['default_quota_mb']),
                 'disabled' => false,
+                'sv' => bin2hex(random_bytes(8)),
             ];
             $store->saveUsers($users);
         });
@@ -74,6 +75,7 @@ switch ($cmd) {
             $users = $store->users();
             if (!isset($users[$name])) exit("Utente non trovato\n");
             $users[$name]['hash'] = password_hash($pw, PASSWORD_DEFAULT);
+            $users[$name]['sv'] = bin2hex(random_bytes(8)); // chiude le sessioni aperte
             $store->saveUsers($users);
         });
         echo "Password aggiornata\n";
