@@ -173,8 +173,11 @@ switch ($action) {
             $users = $store->users();
             $u = $users[$name] ?? null;
             // Verifica sempre un hash, anche per utenti inesistenti, per non rivelare quali esistono.
-            $hash = $u['hash'] ?? password_hash(random_bytes(12), PASSWORD_DEFAULT);
-            if (!$u || !empty($u['disabled']) || !password_verify($pass, $hash)) {
+            // Hash fisso di una password casuale: per gli utenti inesistenti si fa lo stesso lavoro
+            // di verifica, così i tempi di risposta non rivelano quali nomi esistono.
+            $hash = $u['hash'] ?? '$2y$12$ZF.6.1FMvTL73WezTYc/.eTw2NQj.ePE.9eFeKVFXRFeJ.Zds9sza';
+            $ok = password_verify($pass, $hash); // sempre eseguita, anche se l'utente non esiste
+            if (!$u || !empty($u['disabled']) || !$ok) {
                 $store->recordFailure($clientIp);
                 fail('Nome utente o password non corretti', 401);
             }
