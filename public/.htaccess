@@ -1,0 +1,25 @@
+# Lavagna B8 — regole Apache
+Options -Indexes
+
+# Solo api.php è eseguibile da web: libreria, configurazione e dati restano privati.
+<FilesMatch "^(config|config\.local)\.php$">
+    Require all denied
+</FilesMatch>
+RedirectMatch 404 ^.*/(lib|data)/.*$
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+    # Le pagine web, i video e le mappe si incorporano solo in https; le API di Wikipedia,
+    # Wikimedia Commons e OpenStreetMap sono interrogate direttamente dal browser.
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://api.wikimedia.org https://nominatim.openstreetmap.org; frame-src https:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/html "access plus 0 seconds"
+    <FilesMatch "\.(js|css|woff2|svg|png|webp)$">
+        ExpiresDefault "access plus 30 days"
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+public/excalidraw-assets/
+public/data/
+public/config.local.php
+data/
+*.log
