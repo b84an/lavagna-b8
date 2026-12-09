@@ -164,25 +164,31 @@ switch ($action) {
         if ($method !== 'POST') fail('Metodo non valido', 405);
         $name = strtolower(str($body, 'username'));
         $pass = (string) ($body['password'] ?? '');
-        // Controllo del limite, verifica e registrazione del tentativo avvengono sotto lock:
-        // richieste parallele non possono superare il numero di tentativi consentiti.
-        $sv = $store->locked(function () use ($store, $clientIp, $config, $name, $pass) {
+        // 1) Sotto lock, solo per un attimo: controllo del limite e "prenotazione" del tentativo,
+        //    così richieste parallele non superano il numero di tentativi consentiti.
+        $u = $store->locked(function () use ($store, $clientIp, $config, $name) {
             if ($store->tooManyAttempts($clientIp, (int) $config['login_attempts'])) {
                 fail('Troppi tentativi: riprova tra 15 minuti', 429);
             }
+            $store->recordFailure($clientIp);
+            return $store->users()[$name] ?? null;
+        });
+        // 2) Fuori dal lock: la verifica bcrypt (lenta) non blocca i salvataggi degli altri utenti.
+        //    Si verifica sempre un hash, anche per nomi inesistenti (hash fisso di una password
+        //    casuale), così i tempi di risposta non rivelano quali nomi esistono.
+        $hash = $u['hash'] ?? '$2y$12$ZF.6.1FMvTL73WezTYc/.eTw2NQj.ePE.9eFeKVFXRFeJ.Zds9sza';
+        $ok = password_verify($pass, $hash);
+        if (!$u || !empty($u['disabled']) || !$ok) {
+            fail('Nome utente o password non corretti', 401);
+        }
+        // 3) Accesso riuscito: si azzerano i tentativi e si legge (o crea) la versione di sessione.
+        $sv = $store->locked(function () use ($store, $clientIp, $name) {
+            $store->clearFailures($clientIp);
             $users = $store->users();
-            $u = $users[$name] ?? null;
-            // Verifica sempre un hash, anche per utenti inesistenti, per non rivelare quali esistono.
-            // Hash fisso di una password casuale: per gli utenti inesistenti si fa lo stesso lavoro
-            // di verifica, così i tempi di risposta non rivelano quali nomi esistono.
-            $hash = $u['hash'] ?? '$2y$12$ZF.6.1FMvTL73WezTYc/.eTw2NQj.ePE.9eFeKVFXRFeJ.Zds9sza';
-            $ok = password_verify($pass, $hash); // sempre eseguita, anche se l'utente non esiste
-            if (!$u || !empty($u['disabled']) || !$ok) {
-                $store->recordFailure($clientIp);
+            if (!isset($users[$name]) || !empty($users[$name]['disabled'])) {
                 fail('Nome utente o password non corretti', 401);
             }
-            $store->clearFailures($clientIp);
-            if (empty($u['sv'])) {
+            if (empty($users[$name]['sv'])) {
                 $users[$name]['sv'] = bin2hex(random_bytes(8));
                 $store->saveUsers($users);
             }
