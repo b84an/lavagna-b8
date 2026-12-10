@@ -419,3 +419,104 @@ export default function Geometry({ tools, setTool, view, host, api }) {
     </div>
   )
 }
+
+// ---------------------------------------------------------------- posizionamento
+// Quando si apre uno strumento lo si mette nel primo posto libero, dall'alto e verso il centro
+// dello schermo, senza coprire gli strumenti già aperti né finire sotto le barre dell'interfaccia.
+
+const PAD = 24 // margine per pomelli, etichette e pulsanti attorno al corpo dello strumento
+
+function bboxOf(points) {
+  const xs = points.map((p) => p.x), ys = points.map((p) => p.y)
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+}
+
+/** Riquadro occupato (in coordinate di scena) da uno strumento con il suo stato. */
+export function toolBox(kind, s, zoom = 1) {
+  if (kind === 'ruler' || kind === 'square') {
+    const L = kind === 'ruler' ? 30 * CM : 12 * CM
+    const H = kind === 'ruler' ? 2.2 * CM : 12 * CM
+    const corners = [[0, 0], [L, 0], [L, H], [0, H]].map(([x, y]) => {
+      const r = rot(x, y, s.angle || 0)
+      return { x: r.x + s.x, y: r.y + s.y }
+    })
+    const [x0, y0, x1, y1] = bboxOf(corners)
+    return [x0 - PAD, y0 - PAD, x1 + PAD, y1 + PAD + 20]
+  }
+  if (kind === 'protractor') {
+    const R = 5 * CM + 46 // con il braccio mobile che sporge dal bordo
+    // dritto: mezzo cerchio sopra il centro più i pulsanti sotto; ruotato: tutto il cerchio
+    if (!s.angle) return [s.x - R - PAD, s.y - R - PAD, s.x + R + PAD, s.y + 44 + PAD]
+    return [s.x - R - PAD, s.y - R - PAD, s.x + R + PAD, s.y + R + PAD]
+  }
+  // compasso: punta, matita, cerniera sopra e pulsanti accanto alla cerniera
+  const tip = { x: s.cx + s.r * Math.cos(s.a), y: s.cy + s.r * Math.sin(s.a) }
+  const hingeH = Math.max(40 / zoom, s.r * 0.6)
+  const [x0, y0, x1, y1] = bboxOf([{ x: s.cx, y: s.cy }, tip])
+  // le maniglie del compasso hanno dimensione fissa sullo schermo: margini divisi per lo zoom
+  return [x0 - 30 / zoom, y0 - hingeH - 60 / zoom - PAD, x1 + 110 / zoom + PAD, y1 + 34 / zoom]
+}
+
+/** Stato iniziale di uno strumento, prima di sceglierne la posizione. */
+const BASE = {
+  ruler: { x: 0, y: 0, angle: 0 },
+  square: { x: 0, y: 0, angle: 0 },
+  protractor: { x: 0, y: 0, angle: 0, arm: 60 },
+  compass: { cx: 0, cy: 0, r: 4 * CM, a: 0 },
+}
+
+function shift(kind, st, dx, dy) {
+  return kind === 'compass' ? { ...st, cx: st.cx + dx, cy: st.cy + dy } : { ...st, x: st.x + dx, y: st.y + dy }
+}
+
+/**
+ * Sceglie dove aprire lo strumento `kind`. `tools` sono gli strumenti già aperti, `view` la
+ * vista corrente ({ scrollX, scrollY, zoom, w, h }).
+ */
+export function placeTool(kind, tools, view) {
+  const z = view.zoom || 1
+  // area utile dello schermo, in coordinate di scena (barre in alto, in basso e a destra escluse)
+  const vx0 = -view.scrollX + 16 / z, vy0 = -view.scrollY + 76 / z
+  const vx1 = -view.scrollX + (view.w - 110) / z, vy1 = -view.scrollY + (view.h - 96) / z
+  const cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2
+
+  // misura del riquadro dello strumento da aprire (nello stato di partenza)
+  const pb = toolBox(kind, BASE[kind], z)
+  const w = pb[2] - pb[0], h = pb[3] - pb[1]
+  const make = (bx, by) => shift(kind, BASE[kind], bx - pb[0], by - pb[1])
+
+  const taken = Object.entries(tools).filter(([, s]) => s).map(([k, s]) => toolBox(k, s, z))
+  const GAP = 12 / z
+  const free = (x, y) => !taken.some(([a, b, c, d]) => x < c + GAP && x + w > a - GAP && y < d + GAP && y + h > b - GAP)
+  const inside = (x, y) => x >= vx0 && y >= vy0 && x + w <= vx1 && y + h <= vy1
+
+  // candidati su una griglia attorno al centro, dal più vicino al più lontano
+  const step = Math.max(10, CM / 2) / Math.min(1, z)
+  const spanX = Math.max(vx1 - vx0, w) * 1.5, spanY = Math.max(vy1 - vy0, h) * 1.5
+  const cands = []
+  for (let dx = -spanX; dx <= spanX; dx += step) {
+    for (let dy = -spanY; dy <= spanY; dy += step) cands.push([cx - w / 2 + dx, cy - h / 2 + dy])
+  }
+  // a file dall'alto (come sul banco), e in ogni fila il più vicino possibile al centro:
+  // così gli strumenti aperti uno dopo l'altro lasciano spazio ai successivi
+  const row = (y) => Math.round((y - vy0) / step)
+  cands.sort((p, q) => {
+    const ra = row(p[1]), rb = row(q[1])
+    const pa = ra < 0 ? 1e6 - ra : ra, pb = rb < 0 ? 1e6 - rb : rb // le file sopra lo schermo per ultime
+    return pa - pb || Math.abs(p[0] + w / 2 - cx) - Math.abs(q[0] + w / 2 - cx)
+  })
+
+  // libero e tutto visibile; altrimenti libero e con la parte nascosta più piccola possibile
+  let best = cands.find(([x, y]) => inside(x, y) && free(x, y))
+  if (!best) {
+    const hidden = (x, y) => w * h - Math.max(0, Math.min(x + w, vx1) - Math.max(x, vx0)) * Math.max(0, Math.min(y + h, vy1) - Math.max(y, vy0))
+    let min = Infinity
+    for (const [x, y] of cands) {
+      if (!free(x, y)) continue
+      const hid = hidden(x, y)
+      if (hid < min - 1) { min = hid; best = [x, y] }
+    }
+  }
+  best = best || [cx - w / 2, cy - h / 2]
+  return make(best[0], best[1])
+}

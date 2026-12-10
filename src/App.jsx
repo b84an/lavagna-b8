@@ -10,12 +10,12 @@ import {
 } from '@excalidraw/excalidraw'
 import { api as server } from './lib/api.js'
 import { localBoard } from './lib/localstore.js'
-import { BACKGROUNDS, getBackground, paintBackground, CM } from './lib/backgrounds.js'
-import { uid, viewCenter, blobToDataURL, insertImage, WIDGET_PREFIX } from './lib/elements.js'
+import { BACKGROUNDS, getBackground, paintBackground } from './lib/backgrounds.js'
+import { uid, blobToDataURL, insertImage, WIDGET_PREFIX } from './lib/elements.js'
 import { downloadPagePNG, printPDF, pdfToImages, downloadBlob, safeName, renderPage } from './lib/exporter.js'
 import { renderWidget, widgetApi } from './widgets.jsx'
 import { Icon } from './icons.jsx'
-import Geometry from './tools/Geometry.jsx'
+import Geometry, { placeTool } from './tools/Geometry.jsx'
 import WebZoomBar from './tools/WebZoom.jsx'
 import ClassTools from './tools/ClassTools.jsx'
 import { Curtain, Spotlight } from './tools/Focus.jsx'
@@ -639,14 +639,10 @@ export default function App() {
   const toggleTool = useCallback((k) => {
     setTools((t) => {
       if (t[k]) return { ...t, [k]: null }
-      const c = viewCenter(apiRef.current)
-      const defaults = {
-        ruler: { x: c.x - 15 * CM, y: c.y + 60, angle: 0 },
-        square: { x: c.x - 4 * CM, y: c.y - 4 * CM, angle: 0 },
-        protractor: { x: c.x, y: c.y + 3 * CM, angle: 0, arm: 60 },
-        compass: { cx: c.x - 2 * CM, cy: c.y + 2 * CM, r: 4 * CM, a: 0 },
-      }
-      return { ...t, [k]: defaults[k] }
+      // nel primo posto libero dall'alto, verso il centro, senza coprire gli strumenti già aperti
+      const a = apiRef.current.getAppState()
+      const view = { scrollX: a.scrollX, scrollY: a.scrollY, zoom: a.zoom.value, w: a.width, h: a.height }
+      return { ...t, [k]: placeTool(k, t, view) }
     })
   }, [])
 
