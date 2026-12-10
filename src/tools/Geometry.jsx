@@ -32,7 +32,7 @@ function insertPolyline(api, pts) {
   if (pts.length < 2) return
   const [x0, y0] = [pts[0].x, pts[0].y]
   const [el] = convertToExcalidrawElements([
-    { type: 'line', x: x0, y: y0, points: pts.map((p) => [p.x - x0, p.y - y0]), ...strokeStyle(api) },
+    withDefaults({ type: 'line', x: x0, y: y0, points: pts.map((p) => [p.x - x0, p.y - y0]), ...strokeStyle(api) }),
   ])
   addElements(api, [el], { select: false })
 }

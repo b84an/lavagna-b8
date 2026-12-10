@@ -13,7 +13,7 @@ RedirectMatch 404 ^.*/(lib|data)/.*$
     Header always set Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
     # Le pagine web, i video e le mappe si incorporano solo in https; le API di Wikipedia,
     # Wikimedia Commons e OpenStreetMap sono interrogate direttamente dal browser.
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://api.wikimedia.org https://nominatim.openstreetmap.org; frame-src https:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://thumb.wikimedia.org https://api.wikimedia.org https://nominatim.openstreetmap.org; frame-src https:; media-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
 </IfModule>
 
 <IfModule mod_expires.c>

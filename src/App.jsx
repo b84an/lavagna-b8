@@ -11,7 +11,7 @@ import {
 import { api as server } from './lib/api.js'
 import { localBoard } from './lib/localstore.js'
 import { BACKGROUNDS, getBackground, paintBackground, CM } from './lib/backgrounds.js'
-import { uid, viewCenter, blobToDataURL, insertImage } from './lib/elements.js'
+import { uid, viewCenter, blobToDataURL, insertImage, WIDGET_PREFIX } from './lib/elements.js'
 import { downloadPagePNG, printPDF, pdfToImages, downloadBlob, safeName, renderPage } from './lib/exporter.js'
 import { renderWidget, widgetApi } from './widgets.jsx'
 import { Icon } from './icons.jsx'
@@ -46,6 +46,17 @@ function initialAppState(bg) {
     currentItemStrokeWidth: 0.7,
     theme: 'light',
   }
+}
+
+// Il carattere dei testi va caricato prima di inserire schede, grafici e formule: Excalidraw
+// misura il testo una volta sola, e se lo misura con il carattere di riserva poi esce tagliato.
+// Excalidraw registra il carattere nel browser poco dopo l'avvio: si aspetta che ci sia.
+async function preloadTextFont() {
+  if (!document.fonts) return
+  for (let i = 0; i < 100 && ![...document.fonts].some((f) => f.family === 'Nunito'); i++) {
+    await new Promise((r) => setTimeout(r, 100))
+  }
+  await document.fonts.load('20px Nunito', 'Aaàèìòù').catch(() => {})
 }
 
 const SAVE_DELAY_LOCAL = 1200
@@ -192,6 +203,7 @@ export default function App() {
     apiRef.current = a
     widgetApi.current = a
     setXapi(a)
+    preloadTextFont()
   }, [])
 
   // ------------------------------------------------ istantanea e salvataggio
@@ -320,7 +332,7 @@ export default function App() {
     }
     a.updateScene({
       elements: p.elements,
-      appState: { ...pageAppState(p.bg), scrollX: v.scrollX, scrollY: v.scrollY, zoom: { value: v.zoom }, selectedElementIds: {} },
+      appState: { ...pageAppState(p.bg), scrollX: v.scrollX, scrollY: v.scrollY, zoom: { value: v.zoom }, selectedElementIds: {}, selectedGroupIds: {}, editingGroupId: null },
       captureUpdate: CaptureUpdateAction.NEVER,
     })
     a.history.clear()
@@ -508,7 +520,8 @@ export default function App() {
             const { images, total } = await pdfToImages(f, (i, n) => setBusy(`Importo il PDF: pagina ${i} di ${n}`))
             flushPage()
             const b = boardRef.current
-            const at = b.current + 1
+            const emptyHere = !b.pages[b.current].elements.some((e) => !e.isDeleted)
+            const at = emptyHere ? b.current : b.current + 1
             const newPages = images.map((im) => {
               const fileId = uid()
               a.addFiles([{ id: fileId, dataURL: im.dataURL, mimeType: 'image/jpeg', created: Date.now() }])
@@ -516,7 +529,7 @@ export default function App() {
               const [el] = convertToExcalidrawElements([{ type: 'image', fileId, x: 0, y: 0, width: im.w * k, height: im.h * k, locked: true, status: 'saved' }])
               return { id: uid(), bg: 'bianco', view: null, elements: [el] }
             })
-            b.pages.splice(at, 0, ...newPages)
+            b.pages.splice(at, emptyHere ? 1 : 0, ...newPages)
             setPagesTick((t) => t + 1)
             showPage(at)
             a.scrollToContent(undefined, { fitToViewport: true, viewportZoomFactor: 0.95 })
@@ -719,6 +732,7 @@ export default function App() {
           name={title}
           aiEnabled={false}
           validateEmbeddable={(link) => /^https:\/\//i.test(link)}
+          onLinkOpen={(el, e) => { if (el.link?.startsWith(WIDGET_PREFIX)) e.preventDefault() }}
           renderEmbeddable={renderWidget}
           renderTopRightUI={renderTopRightUI}
           UIOptions={{

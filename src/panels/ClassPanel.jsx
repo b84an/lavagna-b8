@@ -68,10 +68,10 @@ export default function ClassPanel({ api, onClose, openTool, openTools, focus, s
       </Section>
       <Section title="Attenzione su un punto" icon="focus">
         <div className="tile-grid">
-          <button type="button" className={`tile ${focus === 'curtain' ? 'tile--on' : ''}`} onClick={() => setFocus(focus === 'curtain' ? null : 'curtain')}>
+          <button type="button" className={`tile ${focus === 'curtain' ? 'tile--on' : ''}`} onClick={() => { const on = focus !== 'curtain'; setFocus(on ? 'curtain' : null); if (on) onClose() }}>
             <Icon name="curtain" size={26} /><strong>Tendina</strong><small>Svela la lavagna un po' alla volta</small>
           </button>
-          <button type="button" className={`tile ${focus === 'spot' ? 'tile--on' : ''}`} onClick={() => setFocus(focus === 'spot' ? null : 'spot')}>
+          <button type="button" className={`tile ${focus === 'spot' ? 'tile--on' : ''}`} onClick={() => { const on = focus !== 'spot'; setFocus(on ? 'spot' : null); if (on) onClose() }}>
             <Icon name="focus" size={26} /><strong>Riflettore</strong><small>Illumina solo ciò di cui parli</small>
           </button>
           <button type="button" className="tile" onClick={() => { api.setActiveTool({ type: 'laser' }); onClose() }}>

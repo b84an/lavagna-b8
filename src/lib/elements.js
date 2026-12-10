@@ -6,6 +6,13 @@ const TEXT_FONT = FONT_FAMILY.Nunito ?? FONT_FAMILY.Helvetica
 /** Valori predefiniti per gli elementi generati: carattere leggibile e tratto preciso. */
 export function withDefaults(sk) {
   const out = { roughness: 0, ...sk }
+  // Per linee e frecce date per punti, larghezza e altezza vanno ricavate dai punti:
+  // altrimenti restano a 100×0 e falsano posizionamento e adattamento della vista.
+  if ((out.type === 'line' || out.type === 'arrow') && Array.isArray(out.points) && out.points.length > 1 && out.width == null) {
+    const xs = out.points.map((p) => p[0]), ys = out.points.map((p) => p[1])
+    out.width = Math.max(...xs) - Math.min(...xs)
+    out.height = Math.max(...ys) - Math.min(...ys)
+  }
   if (out.type === 'text' && out.fontFamily == null) out.fontFamily = TEXT_FONT
   if (out.label && out.label.fontFamily == null) out.label = { ...out.label, fontFamily: TEXT_FONT }
   return out
@@ -89,21 +96,24 @@ export function addElements(api, els, { select = true, fit = select } = {}) {
     appState,
     captureUpdate: CaptureUpdateAction.IMMEDIATELY,
   })
-  if (fit && els.length) {
-    // se ciò che è stato inserito non entra nella vista, si allontana lo zoom per mostrarlo tutto
-    const s = api.getAppState()
-    const z = s.zoom.value
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
-    for (const e of els) {
-      minX = Math.min(minX, e.x); minY = Math.min(minY, e.y)
-      maxX = Math.max(maxX, e.x + Math.abs(e.width)); maxY = Math.max(maxY, e.y + Math.abs(e.height))
-    }
-    const vx0 = -s.scrollX, vy0 = -s.scrollY, vx1 = vx0 + s.width / z, vy1 = vy0 + s.height / z
-    if (minX < vx0 || minY < vy0 + 70 / z || maxX > vx1 - 120 / z || maxY > vy1 - 90 / z) {
-      api.scrollToContent(els, { fitToViewport: true, viewportZoomFactor: 0.75, animate: true })
-    }
-  }
+  if (fit && els.length) fitIfNeeded(api, els)
   return els
+}
+
+/** Se gli elementi non entrano nella vista, allontana lo zoom per mostrarli tutti. */
+export function fitIfNeeded(api, els) {
+  const s = api.getAppState()
+  const z = s.zoom.value
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+  for (const e of els) {
+    minX = Math.min(minX, e.x); minY = Math.min(minY, e.y)
+    maxX = Math.max(maxX, e.x + Math.abs(e.width)); maxY = Math.max(maxY, e.y + Math.abs(e.height))
+  }
+  // margini: barra degli strumenti in alto, pannelli a destra, barra delle pagine in basso
+  const vx0 = -s.scrollX, vy0 = -s.scrollY, vx1 = vx0 + s.width / z, vy1 = vy0 + s.height / z
+  if (minX < vx0 || minY < vy0 + 70 / z || maxX > vx1 - 120 / z || maxY > vy1 - 110 / z) {
+    api.scrollToContent(els, { fitToViewport: true, viewportZoomFactor: 0.75, animate: true })
+  }
 }
 
 export function updateElement(api, id, patch) {

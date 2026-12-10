@@ -1,0 +1,144 @@
+{
+  "labels": {
+    "changeStroke": "Cambia il colore del tratto",
+    "changeBackground": "Cambia il colore di sfondo",
+    "arrowhead_crowfoot_many": "Zampa di gallina (molti)",
+    "arrowhead_crowfoot_one": "Zampa di gallina (uno)",
+    "arrowhead_crowfoot_one_or_many": "Zampa di gallina (uno o molti)",
+    "more_options": "Altre opzioni",
+    "arrowtypes": "Tipo di freccia",
+    "arrowtype_sharp": "Freccia dritta",
+    "arrowtype_round": "Freccia curva",
+    "arrowtype_elbowed": "Freccia a gomito",
+    "clearCanvas": "Svuota la tela",
+    "toggleGrid": "Mostra o nascondi la griglia",
+    "loadScene": "Carica una scena da file",
+    "showFonts": "Scegli il carattere",
+    "theme": "Tema",
+    "link": {
+      "hint": "Scrivi o incolla qui il collegamento",
+      "goToElement": "Vai all'elemento collegato"
+    },
+    "lineEditor": {
+      "editArrow": "Modifica la freccia"
+    },
+    "followUs": "Seguici",
+    "discordChat": "Chat su Discord",
+    "zoomToFitViewport": "Adatta alla finestra",
+    "zoomToFitSelection": "Adatta alla selezione",
+    "zoomToFit": "Mostra tutti gli elementi",
+    "installPWA": "Installa come app",
+    "autoResize": "Adatta il riquadro al testo",
+    "imageCropping": "Ritaglio dell'immagine",
+    "unCroppedDimension": "Dimensioni prima del ritaglio",
+    "copyElementLink": "Copia il collegamento all'oggetto",
+    "linkToElement": "Collega a un oggetto",
+    "wrapSelectionInFrame": "Racchiudi la selezione in una cornice"
+  },
+  "elementLink": {
+    "title": "Collega a un oggetto",
+    "desc": "Clicca una forma sulla lavagna o incolla un collegamento.",
+    "notFound": "L'oggetto collegato non è sulla lavagna."
+  },
+  "search": {
+    "title": "Cerca sulla lavagna",
+    "noMatch": "Nessun risultato...",
+    "singleResult": "risultato",
+    "multipleResults": "risultati",
+    "placeholder": "Cerca un testo sulla lavagna..."
+  },
+  "buttons": {
+    "copyLink": "Copia il collegamento",
+    "systemMode": "Come il sistema"
+  },
+  "errors": {
+    "saveLibraryError": "Non è stato possibile salvare la libreria nel browser. Salvala su un file per non perdere le modifiche."
+  },
+  "toolBar": {
+    "magicframe": "Dal disegno al codice",
+    "mermaidToExcalidraw": "Da Mermaid a disegno"
+  },
+  "element": {
+    "rectangle": "Rettangolo",
+    "diamond": "Rombo",
+    "ellipse": "Ellisse",
+    "arrow": "Freccia",
+    "line": "Linea",
+    "freedraw": "Disegno a mano libera",
+    "text": "Testo",
+    "image": "Immagine",
+    "group": "Gruppo",
+    "frame": "Cornice",
+    "magicframe": "Dal disegno al codice",
+    "embeddable": "Pagina web incorporata",
+    "selection": "Selezione",
+    "iframe": "Pagina incorporata"
+  },
+  "hints": {
+    "dismissSearch": "Premi Esc per chiudere la ricerca",
+    "arrowTool": "Clicca per aggiungere più punti, trascina per una linea singola. Premi di nuovo {{arrowShortcut}} per cambiare il tipo di freccia.",
+    "createFlowchart": "Tieni premuto Ctrl e una freccia per creare un diagramma di flusso",
+    "enterCropEditor": "Doppio clic sull'immagine o Invio per ritagliarla",
+    "leaveCropEditor": "Clicca fuori dall'immagine o premi Invio o Esc per finire il ritaglio"
+  },
+  "shareDialog": {
+    "or": "Oppure"
+  },
+  "helpDialog": {
+    "createFlowchart": "Crea un diagramma di flusso da un elemento",
+    "navigateFlowchart": "Muoviti nel diagramma di flusso",
+    "cropStart": "Ritaglia l'immagine",
+    "cropFinish": "Termina il ritaglio"
+  },
+  "stats": {
+    "shapes": "Forme",
+    "fullTitle": "Proprietà della lavagna e delle forme",
+    "generalStats": "Generale",
+    "elementProperties": "Proprietà della forma"
+  },
+  "toast": {
+    "copyToClipboardAsSvg": "{{exportSelection}} copiato negli appunti come SVG\n({{exportColorScheme}})",
+    "elementLinkCopied": "Collegamento copiato negli appunti"
+  },
+  "mermaid": {
+    "title": "Da Mermaid a disegno",
+    "description": "Per ora sono supportati solo i diagrammi <flowchartLink>di flusso</flowchartLink>,<sequenceLink> di sequenza </sequenceLink> e <classLink>delle classi</classLink>. Gli altri tipi diventano un'immagine.",
+    "syntax": "Sintassi Mermaid"
+  },
+  "quickSearch": {
+    "placeholder": "Ricerca rapida"
+  },
+  "fontList": {
+    "badge": {
+      "old": "vecchio"
+    },
+    "sceneFonts": "In questa lavagna",
+    "availableFonts": "Caratteri disponibili",
+    "empty": "Nessun carattere trovato"
+  },
+  "userList": {
+    "empty": "Nessun utente trovato",
+    "hint": {
+      "text": "Clicca un utente per seguirlo",
+      "followStatus": "Stai seguendo questo utente",
+      "inCall": "L'utente è in chiamata",
+      "micMuted": "Il microfono dell'utente è spento",
+      "isSpeaking": "L'utente sta parlando"
+    }
+  },
+  "commandPalette": {
+    "title": "Tavolozza dei comandi",
+    "shortcuts": {
+      "select": "Scegli",
+      "confirm": "Conferma",
+      "close": "Chiudi"
+    },
+    "recents": "Usati di recente",
+    "search": {
+      "placeholder": "Cerca menu e comandi",
+      "noMatch": "Nessun comando trovato..."
+    },
+    "itemNotAvailable": "Comando non disponibile...",
+    "shortcutHint": "Per la tavolozza dei comandi usa {{shortcut}}"
+  }
+}

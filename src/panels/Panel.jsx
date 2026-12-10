@@ -18,7 +18,7 @@ export default function Panel({ title, intro, onClose, children }) {
 export function Section({ title, children, icon }) {
   return (
     <section className="psec">
-      <h3>{icon && <Icon name={icon} size={18} />}{title}</h3>
+      {title && <h3>{icon && <Icon name={icon} size={18} />}{title}</h3>}
       {children}
     </section>
   )

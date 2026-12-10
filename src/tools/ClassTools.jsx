@@ -129,9 +129,21 @@ function Stopwatch({ onClose, initial }) {
   )
 }
 
+// L'elenco è condiviso tra "Estrai un nome" e "Crea gruppi": chi lo modifica avvisa gli altri.
+const CLASS_EVENT = 'lavagna-b8:classe'
+
 function useClassList() {
-  const [text, setText] = useState(() => prefs.get('classe', ''))
-  useEffect(() => prefs.set('classe', text), [text])
+  const [text, setTextState] = useState(() => prefs.get('classe', ''))
+  useEffect(() => {
+    const sync = () => setTextState(prefs.get('classe', ''))
+    window.addEventListener(CLASS_EVENT, sync)
+    return () => window.removeEventListener(CLASS_EVENT, sync)
+  }, [])
+  const setText = (v) => {
+    setTextState(v)
+    prefs.set('classe', v)
+    window.dispatchEvent(new Event(CLASS_EVENT))
+  }
   const names = text.split(/\n|,/).map((s) => s.trim()).filter(Boolean)
   return [text, setText, names]
 }

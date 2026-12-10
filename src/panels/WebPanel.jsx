@@ -4,7 +4,7 @@ import { useState } from 'react'
 import qrcode from 'qrcode-generator'
 import Panel, { Section } from './Panel.jsx'
 import { Icon } from '../icons.jsx'
-import { blobToDataURL, imageSkeleton, insertImage, insertSkeletons, addElements, viewCenter, webEmbedElement, uid, freeSpot } from '../lib/elements.js'
+import { blobToDataURL, imageSkeleton, insertImage, insertSkeletons, addElements, viewCenter, webEmbedElement, uid, freeSpot, fitIfNeeded } from '../lib/elements.js'
 
 const TABS = [
   ['wiki', 'Wikipedia', 'book'],
@@ -16,14 +16,23 @@ const TABS = [
 
 const textOf = (html) => new DOMParser().parseFromString(html || '', 'text/html').body.textContent.trim()
 
+// fetch che, se manca la rete o il servizio non risponde, spiega il problema in italiano
+async function fetchOrExplain(url, opts) {
+  try {
+    return await fetch(url, opts)
+  } catch {
+    throw new Error('Il servizio non risponde: controlla la connessione a internet e riprova.')
+  }
+}
+
 async function getJSON(url) {
-  const r = await fetch(url, { headers: { Accept: 'application/json' } })
+  const r = await fetchOrExplain(url, { headers: { Accept: 'application/json' } })
   if (!r.ok) throw new Error(`Il servizio ha risposto con errore ${r.status}`)
   return r.json()
 }
 
 async function urlToDataURL(url) {
-  const r = await fetch(url)
+  const r = await fetchOrExplain(url)
   if (!r.ok) throw new Error('Immagine non scaricabile')
   return blobToDataURL(await r.blob())
 }
@@ -144,9 +153,9 @@ function Images({ api, busy, setBusy, setMsg }) {
 
 function Embed({ api, setMsg }) {
   const [url, setUrl] = useState('')
-  const add = (e) => {
-    e.preventDefault()
-    let u = url.trim()
+  const add = (e, direct) => {
+    e?.preventDefault()
+    let u = (direct || url).trim()
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u
     try {
       const parsed = new URL(u)
@@ -170,16 +179,18 @@ function Embed({ api, setMsg }) {
       </form>
       <ul className="tips">
         <li><strong>Video</strong>: YouTube e Vimeo si guardano dentro la lavagna, senza pubblicità attorno.</li>
-        <li><strong>Simulazioni</strong>: GeoGebra, PhET, Scratch e molti altri siti si usano direttamente.</li>
+        <li><strong>Simulazioni</strong>: GeoGebra, le simulazioni PhET e molti altri siti si usano direttamente.</li>
         <li>Alcuni siti non si lasciano incorporare: in quel caso resta il collegamento cliccabile.</li>
         <li>Per usare la pagina incorporata, cliccaci sopra una volta.</li>
       </ul>
       <div className="chip-row">
         {[
-          ['GeoGebra', 'https://www.geogebra.org/calculator'],
-          ['PhET', 'https://phet.colorado.edu/it/simulations/browse'],
-          ['Scratch', 'https://scratch.mit.edu/projects/editor/'],
-        ].map(([l, u]) => <button key={l} type="button" className="chip" onClick={() => setUrl(u)}>{l}</button>)}
+          // solo indirizzi che si lasciano incorporare (il catalogo PhET e l'editor di Scratch no)
+          ['GeoGebra grafici', 'https://www.geogebra.org/calculator'],
+          ['GeoGebra geometria', 'https://www.geogebra.org/geometry'],
+          ['PhET frazioni', 'https://phet.colorado.edu/sims/html/build-a-fraction/latest/build-a-fraction_all.html?locale=it'],
+          ['PhET rette', 'https://phet.colorado.edu/sims/html/graphing-lines/latest/graphing-lines_all.html?locale=it'],
+        ].map(([l, u]) => <button key={l} type="button" className="chip" onClick={() => add(null, u)}>{l}</button>)}
       </div>
     </>
   )
@@ -206,8 +217,9 @@ function MapTab({ api, busy, setBusy, setMsg }) {
     const c = viewCenter(api)
     const el = webEmbedElement(url, 720, 480)
     const spot = freeSpot(api, c.x - 360, c.y - 260, 720, 530)
-    insertSkeletons(api, [{ type: 'text', x: spot.x, y: spot.y, text: r.name || r.display_name.split(',')[0], fontSize: 26, strokeColor: '#1D2B4F' }], { select: false, center: false })
-    addElements(api, [{ ...el, x: spot.x, y: spot.y + 50 }])
+    const title = insertSkeletons(api, [{ type: 'text', x: spot.x, y: spot.y, text: r.name || r.display_name.split(',')[0], fontSize: 26, strokeColor: '#1D2B4F' }], { select: false, center: false })
+    const map = addElements(api, [{ ...el, x: spot.x, y: spot.y + 50 }], { fit: false })
+    fitIfNeeded(api, [...title, ...map])
   }
   return (
     <>
