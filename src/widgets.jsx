@@ -53,7 +53,7 @@ function ScaledWeb({ el }) {
         src={el.link}
         title="Pagina web incorporata"
         style={{ width: pct, height: pct, transform: `scale(${z})` }}
-        referrerPolicy="no-referrer-when-downgrade"
+        referrerPolicy="strict-origin-when-cross-origin"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
         allowFullScreen
         sandbox={`${sameOriginAllowed(el.link) ? 'allow-same-origin ' : ''}allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-downloads`}

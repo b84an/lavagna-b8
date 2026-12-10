@@ -55,7 +55,10 @@ const excalidrawTweaks = {
       /(\w+)\.link(\s*)&&(\s*)!(\w+)\.selectedElementIds\[\1\.id\]/g,
       '$1.link$2&&!$1.link.startsWith("https://lavagna.b8/")&&$3!$4.selectedElementIds[$1.id]',
     )
-    // 3. traduzioni italiane mancanti, aggiunte all'oggetto della lingua prima dell'export
+    // 3. iframe incorporati: al sito esterno arriva solo l'origine, mai l'indirizzo completo
+    //    (che nei link condivisi contiene il codice ?v=… della lavagna)
+    out = out.replace(/(["'`])no-referrer-when-downgrade\1/g, '$1strict-origin-when-cross-origin$1')
+    // 4. traduzioni italiane mancanti, aggiunte all'oggetto della lingua prima dell'export
     if (/locales[\\/]it-IT-/.test(id)) {
       const m = out.match(/(\w+) as default/)
       if (m) {
