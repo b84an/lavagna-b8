@@ -4,6 +4,7 @@ const P = {
   flow: 'M8 3h8v4H8zM12 7v3M12 10l5 3.5-5 3.5-5-3.5zM12 17v4M7 13.5H4v6h4',
   table: 'M3 5h18v14H3zM3 10h18M3 14.5h18M9 5v14M15 5v14',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
+  music: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM9 9l11-2',
   flask: 'M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10',
   bolt: 'M13 2 4 14h7l-1 8 9-12h-7z',
   network: 'M9.5 3h5v4h-5zM3 17h5v4H3zM9.5 17h5v4h-5zM16 17h5v4h-5zM12 7v10M5.5 17v-4h13v4',

@@ -553,3 +553,11 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
 .chem-comp { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
 .chem-comp td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
 .chem-comp td:nth-child(n+3) { text-align: right; }
+
+/* ---- musica ---- */
+.piano { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); height: 120px; margin: 4px 0 8px; user-select: none; touch-action: none; }
+.piano-w { border: 1px solid var(--ink); border-left-width: 0; background: #fff; border-radius: 0 0 5px 5px; display: flex; align-items: flex-end; justify-content: center; padding: 0 0 6px; font-size: 10px; color: var(--ink-2); cursor: pointer; }
+.piano-w:first-child { border-left-width: 1px; }
+.piano-w:active { background: var(--marker-soft); }
+.piano-b { position: absolute; top: 0; width: 4.4%; padding: 0; height: 62%; background: var(--ink); border: 0; border-radius: 0 0 4px 4px; cursor: pointer; }
+.piano-b:active { background: #44547a; }

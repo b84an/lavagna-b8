@@ -9,9 +9,10 @@ export const SUBJECTS = [
   { id: 'info', label: 'Informatica', rail: 'Informatica', icon: 'code', hint: 'Diagrammi di flusso ed ER, classe UML, array, tabelle di verità, codice' },
   { id: 'elettronica', label: 'Elettronica', rail: 'Elettronica', icon: 'bolt', hint: 'Componenti e porte logiche, fili, legge di Ohm, codice colori, serie e parallelo' },
   { id: 'chimica', label: 'Chimica', rail: 'Chimica', icon: 'flask', hint: 'Tavola periodica, schede degli elementi, massa molare, equazioni bilanciate, vetreria' },
+  { id: 'musica', label: 'Musica', rail: 'Musica', icon: 'music', hint: 'Pentagramma, melodie scritte con do re mi e ascoltate, note e pause, tastiera che suona' },
 ]
 
-export const COMING = ['Geografia', 'Musica']
+export const COMING = ['Geografia']
 
 const DEFAULT = ['math']
 

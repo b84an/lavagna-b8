@@ -40,7 +40,7 @@ export function labeler(api) {
 
 // ---------------------------------------------------------------- simboli
 
-const fileIdOf = (pack, kind) => `${pack}-${kind}-v1`
+export const fileIdOf = (pack, kind) => `${pack}-${kind}-v1`
 
 /**
  * Scheletri di un simbolo con angolo in (x, y).
