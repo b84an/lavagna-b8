@@ -451,3 +451,26 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* pagine web incorporate, mostrate rimpicciolite (vedi widgets.jsx) */
+.web-scaled { position: relative; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+.web-scaled iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; display: block; }
+
+/* barra dello zoom sopra la pagina web selezionata */
+.webzoom {
+  position: absolute; z-index: 4; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
+  font-family: var(--ui); color: var(--ink); white-space: nowrap;
+}
+.webzoom button, .webzoom a {
+  min-width: 40px; height: 36px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent;
+  font: inherit; font-weight: 700; font-size: 15px; color: var(--ink); cursor: pointer;
+  display: inline-grid; place-items: center; text-decoration: none;
+}
+.webzoom button:hover, .webzoom a:hover { background: var(--paper-2); }
+.webzoom button:disabled { opacity: 0.35; cursor: default; background: transparent; }
+.webzoom button.on { background: var(--marker-soft); }
+.webzoom button:focus-visible, .webzoom a:focus-visible { outline: 3px solid var(--marker); outline-offset: 1px; }
+.webzoom-pct { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.webzoom-sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }

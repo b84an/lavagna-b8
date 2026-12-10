@@ -9,7 +9,61 @@ export function isWidget(el) {
   return typeof el?.link === 'string' && el.link.startsWith(WIDGET_PREFIX)
 }
 
+// ---------------------------------------------------------------- pagine web scalate
+// Una pagina incorporata viene mostrata come su uno schermo largo PAGE_W pixel e poi
+// rimpicciolita per entrare nel riquadro: si vede tutta, non solo un angolo. Lo zoom si
+// cambia dalla barra che compare sopra la pagina selezionata (WebZoomBar).
+
+export const PAGE_W = 1280
+export const WEB_ZOOMS = [0.25, 0.33, 0.4, 0.5, 0.6, 0.67, 0.75, 0.85, 1, 1.25, 1.5, 2]
+const VIDEO_RE = /(youtube\.com|youtu\.be|vimeo\.com)/i
+
+/** Pagine web da scalare: tutto tranne i widget e i video (che si adattano da soli). */
+export function isScaledWeb(el) {
+  return el?.type === 'embeddable' && typeof el.link === 'string' && /^https:\/\//i.test(el.link) && !isWidget(el) && !VIDEO_RE.test(el.link)
+}
+
+/** Zoom della pagina: quello scelto, altrimenti quanto basta a mostrarla tutta in larghezza. */
+export function webZoomOf(el) {
+  const z = el.customData?.webZoom
+  if (typeof z === 'number' && z > 0) return z
+  if (/openstreetmap\.org/i.test(el.link)) return 1 // le mappe si adattano già al riquadro
+  return fitZoom(el)
+}
+
+export function fitZoom(el) {
+  return Math.max(0.25, Math.min(1, el.width / PAGE_W))
+}
+
+function sameOriginAllowed(link) {
+  try {
+    // allow-same-origin solo per siti esterni: per la lavagna stessa sarebbe una via di fuga dal sandbox
+    return new URL(link).host !== window.location.host
+  } catch {
+    return false
+  }
+}
+
+function ScaledWeb({ el }) {
+  const z = webZoomOf(el)
+  const pct = `${100 / z}%`
+  return (
+    <div className="web-scaled">
+      <iframe
+        src={el.link}
+        title="Pagina web incorporata"
+        style={{ width: pct, height: pct, transform: `scale(${z})` }}
+        referrerPolicy="no-referrer-when-downgrade"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+        allowFullScreen
+        sandbox={`${sameOriginAllowed(el.link) ? 'allow-same-origin ' : ''}allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-downloads`}
+      />
+    </div>
+  )
+}
+
 export function renderWidget(el) {
+  if (isScaledWeb(el)) return <ScaledWeb el={el} />
   if (!isWidget(el)) return null
   const d = el.customData || {}
   if (d.widget === 'formula') return <FormulaWidget el={el} />

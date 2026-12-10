@@ -16,6 +16,7 @@ import { downloadPagePNG, printPDF, pdfToImages, downloadBlob, safeName, renderP
 import { renderWidget, widgetApi } from './widgets.jsx'
 import { Icon } from './icons.jsx'
 import Geometry from './tools/Geometry.jsx'
+import WebZoomBar from './tools/WebZoom.jsx'
 import ClassTools from './tools/ClassTools.jsx'
 import { Curtain, Spotlight } from './tools/Focus.jsx'
 import MathPanel from './panels/MathPanel.jsx'
@@ -774,6 +775,7 @@ export default function App() {
       </div>
 
       {xapi && !readOnly && <Geometry tools={tools} setTool={setTool} view={view} host={hostRef.current} api={xapi} />}
+      {xapi && !readOnly && <WebZoomBar el={selected} view={view} api={xapi} />}
 
       {/* l'astuccio: strumenti didattici */}
       {!presenting && !readOnly && (
