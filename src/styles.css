@@ -532,3 +532,9 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
 .truth th:last-child { text-align: left; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .truth td.on { background: #d3f9d8; font-weight: 700; }
 .truth td.off { background: #fff5f5; }
+
+/* ---- elettronica ---- */
+.ohm-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rcode { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 8px; }
+.rcode-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.rcode-val { font-size: 18px; margin: 4px 0 8px; }

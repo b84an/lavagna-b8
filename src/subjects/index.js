@@ -7,9 +7,10 @@ export const SUBJECTS = [
   { id: 'math', label: 'Matematica', rail: 'Matematica', icon: 'math', hint: 'Grafici, formule, frazioni, righello, squadra, goniometro e compasso' },
   { id: 'reti', label: 'Sistemi e reti', rail: 'Reti', icon: 'network', hint: 'Router, switch, PC e cavi; conversioni, sottoreti e pila ISO/OSI' },
   { id: 'info', label: 'Informatica', rail: 'Informatica', icon: 'code', hint: 'Diagrammi di flusso ed ER, classe UML, array, tabelle di verità, codice' },
+  { id: 'elettronica', label: 'Elettronica', rail: 'Elettronica', icon: 'bolt', hint: 'Componenti e porte logiche, fili, legge di Ohm, codice colori, serie e parallelo' },
 ]
 
-export const COMING = ['Elettronica', 'Chimica', 'Geografia', 'Musica']
+export const COMING = ['Chimica', 'Geografia', 'Musica']
 
 const DEFAULT = ['math']
 
