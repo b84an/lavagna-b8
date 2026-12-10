@@ -16,10 +16,29 @@ const localExcalidrawFonts = {
   },
 }
 
+// Spessori del tratto: quelli di Excalidraw (1 / 2 / 4) su una LIM risultano troppo grossi.
+// Il "grosso" diventa il vecchio "sottile"; gli altri due sono più fini.
+export const STROKE = { thin: 0.4, bold: 0.7, extraBold: 1 }
+const thinnerStrokes = {
+  name: 'thinner-strokes',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!id.includes('@excalidraw') || !code.includes('extraBold')) return null
+    const out = code.replace(
+      /(STROKE_WIDTH\s*=\s*\{\s*thin:\s*)1(,\s*bold:\s*)2(,\s*extraBold:\s*)4/,
+      `$1${STROKE.thin}$2${STROKE.bold}$3${STROKE.extraBold}`,
+    ).replace(
+      /\{thin:1,bold:2,extraBold:4\}/,
+      `{thin:${STROKE.thin},bold:${STROKE.bold},extraBold:${STROKE.extraBold}}`,
+    )
+    return out === code ? null : { code: out, map: null }
+  },
+}
+
 // base relativa: l'app funziona in qualunque sottocartella (es. /board/).
 export default defineConfig({
   base: './',
-  plugins: [localExcalidrawFonts, react()],
+  plugins: [localExcalidrawFonts, thinnerStrokes, react()],
   optimizeDeps: { exclude: ['@excalidraw/excalidraw'] },
   build: {
     outDir: 'dist',

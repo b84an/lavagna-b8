@@ -25,7 +25,7 @@ function snapAngle(a) {
 
 function strokeStyle(api) {
   const s = api.getAppState()
-  return { strokeColor: s.currentItemStrokeColor, strokeWidth: s.currentItemStrokeWidth || 2, roughness: 0, opacity: s.currentItemOpacity ?? 100 }
+  return { strokeColor: s.currentItemStrokeColor, strokeWidth: s.currentItemStrokeWidth || 0.7, roughness: 0, opacity: s.currentItemOpacity ?? 100 }
 }
 
 function insertPolyline(api, pts) {

@@ -43,7 +43,7 @@ function initialAppState(bg) {
     ...pageAppState(bg),
     currentItemRoughness: 0,
     currentItemFontFamily: FONT_FAMILY.Nunito ?? FONT_FAMILY.Helvetica,
-    currentItemStrokeWidth: 2,
+    currentItemStrokeWidth: 0.7,
     theme: 'light',
   }
 }
