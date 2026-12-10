@@ -538,3 +538,18 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
 .rcode { display: block; width: 100%; max-width: 320px; height: auto; margin: 4px auto 8px; }
 .rcode-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
 .rcode-val { font-size: 18px; margin: 4px 0 8px; }
+
+/* ---- chimica ---- */
+.ptable { display: grid; grid-template-columns: repeat(18, 1fr); grid-template-rows: repeat(7, 22px) 8px repeat(2, 22px); gap: 1px; margin-bottom: 4px; }
+.ptable-cell { padding: 0; border: 1px solid #1d2b4f33; border-radius: 3px; font-size: 9px; font-weight: 700; color: var(--ink); cursor: pointer; min-width: 0; }
+.ptable-cell:hover { outline: 2px solid var(--ink-2); z-index: 1; }
+.ptable-cell--on { outline: 2px solid var(--ink); z-index: 1; }
+.pcard { position: relative; display: grid; justify-items: center; gap: 2px; padding: 10px 12px; border: 1px solid #1d2b4f55; border-radius: 12px; margin: 6px 0 8px; text-align: center; }
+.pcard-z { position: absolute; top: 6px; left: 10px; font-weight: 700; }
+.pcard-sym { font-size: 40px; line-height: 1.1; }
+.pcard small { color: var(--ink-2); }
+.chem-big { font-size: 20px; margin: 6px 0; }
+.chem-ok { color: #2f9e44; font-weight: 700; margin: 4px 0; }
+.chem-comp { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+.chem-comp td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.chem-comp td:nth-child(n+3) { text-align: right; }
