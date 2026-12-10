@@ -1,6 +1,9 @@
 // Icone a tratto (24×24), disegnate per la lavagna.
 const P = {
   pages: 'M7 3h9l4 4v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM15 3v5h5M9 13h7M9 17h5',
+  flow: 'M8 3h8v4H8zM12 7v3M12 10l5 3.5-5 3.5-5-3.5zM12 17v4M7 13.5H4v6h4',
+  table: 'M3 5h18v14H3zM3 10h18M3 14.5h18M9 5v14M15 5v14',
+  code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16',
   network: 'M9.5 3h5v4h-5zM3 17h5v4H3zM9.5 17h5v4h-5zM16 17h5v4h-5zM12 7v10M5.5 17v-4h13v4',
   cable: 'M4 20c0-6 4-6 8-8s8-2 8-8M2.5 18.5l3 3M18.5 2.5l3 3',
   hash: 'M9 4 7 20M17 4l-2 16M4.5 9h16M3.5 15h16',

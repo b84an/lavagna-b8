@@ -130,7 +130,7 @@ export const SYMBOLS = {
 
 export const SYMBOL_ORDER = ['router', 'switch', 'hub', 'pc', 'laptop', 'server', 'printer', 'ap', 'firewall', 'cloud', 'voip', 'modem', 'phone']
 
-export const svgDataURL = (svg) => 'data:image/svg+xml;base64,' + btoa(svg.replace(/\s*\n\s*/g, ''))
+export { svgDataURL } from '../kit.js'
 
 /**
  * Cavi: colore e tratto distinti, come nei simulatori di rete. I cavi sono frecce senza

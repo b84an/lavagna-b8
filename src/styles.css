@@ -520,3 +520,15 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
 .net-bin { display: grid; gap: 2px; margin: 4px 0 6px; font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 12.5px; color: var(--ink-3); }
 .net-bin b { color: var(--ink); }
 .net-err { color: var(--red); font-size: 14px; margin: 8px 0; }
+
+/* ---- informatica ---- */
+.net-grid--4 { grid-template-columns: repeat(4, 1fr); }
+.net-cable--wide { width: 100%; margin-bottom: 8px; }
+.inline-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+.code-input { font-family: ui-monospace, 'Cascadia Mono', monospace; font-size: 14px; tab-size: 4; }
+.truth { border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; font-size: 15px; }
+.truth th, .truth td { border: 1px solid var(--line); padding: 4px 12px; text-align: center; }
+.truth th { background: #e7f5ff; font-weight: 700; }
+.truth th:last-child { text-align: left; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.truth td.on { background: #d3f9d8; font-weight: 700; }
+.truth td.off { background: #fff5f5; }

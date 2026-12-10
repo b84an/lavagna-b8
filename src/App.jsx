@@ -18,9 +18,10 @@ import { Icon } from './icons.jsx'
 import Geometry, { placeTool } from './tools/Geometry.jsx'
 import WebZoomBar from './tools/WebZoom.jsx'
 import NetPanel from './panels/NetPanel.jsx'
+import InfoPanel from './panels/InfoPanel.jsx'
 import SubjectsPanel from './panels/SubjectsPanel.jsx'
 import { SUBJECTS, useSubjects } from './subjects/index.js'
-import { restoreCableStyle } from './subjects/reti/net.js'
+import { restoreConnectorStyle } from './subjects/kit.js'
 import ClassTools from './tools/ClassTools.jsx'
 import { Curtain, Spotlight } from './tools/Focus.jsx'
 import MathPanel from './panels/MathPanel.jsx'
@@ -301,7 +302,7 @@ export default function App() {
         const nv = { scrollX: appState.scrollX, scrollY: appState.scrollY, zoom: appState.zoom.value, w: appState.width, h: appState.height }
         return v.scrollX === nv.scrollX && v.scrollY === nv.scrollY && v.zoom === nv.zoom && v.w === nv.w && v.h === nv.h ? v : nv
       })
-      if (apiRef.current) restoreCableStyle(apiRef.current, appState)
+      if (apiRef.current) restoreConnectorStyle(apiRef.current, appState)
       const ids = Object.keys(appState.selectedElementIds || {})
       const sel = ids.length === 1 ? elements.find((e) => e.id === ids[0]) || null : null
       setSelected((s) => (s === sel ? s : sel))
@@ -854,6 +855,7 @@ export default function App() {
 
       {/* pannelli */}
       {xapi && panel === 'reti' && <NetPanel api={xapi} onClose={() => setPanel(null)} />}
+      {xapi && panel === 'info' && <InfoPanel api={xapi} onClose={() => setPanel(null)} />}
       {panel === 'materie' && <SubjectsPanel enabled={subjects} toggle={toggleSubject} onClose={() => setPanel(null)} />}
       {xapi && panel === 'math' && <MathPanel api={xapi} onClose={() => setPanel(null)} tools={tools} toggleTool={toggleTool} setBackground={setBackground} selected={selected} />}
       {xapi && panel === 'web' && <WebPanel api={xapi} onClose={() => setPanel(null)} shareLink={share ? new URL(`?v=${share}`, document.baseURI).href : ''} />}
