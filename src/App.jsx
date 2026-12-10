@@ -17,6 +17,10 @@ import { renderWidget, widgetApi } from './widgets.jsx'
 import { Icon } from './icons.jsx'
 import Geometry, { placeTool } from './tools/Geometry.jsx'
 import WebZoomBar from './tools/WebZoom.jsx'
+import NetPanel from './panels/NetPanel.jsx'
+import SubjectsPanel from './panels/SubjectsPanel.jsx'
+import { SUBJECTS, useSubjects } from './subjects/index.js'
+import { restoreCableStyle } from './subjects/reti/net.js'
 import ClassTools from './tools/ClassTools.jsx'
 import { Curtain, Spotlight } from './tools/Focus.jsx'
 import MathPanel from './panels/MathPanel.jsx'
@@ -139,6 +143,11 @@ export default function App() {
 
   const [view, setView] = useState({ scrollX: 0, scrollY: 0, zoom: 1, w: window.innerWidth, h: window.innerHeight })
   const [panel, setPanel] = useState(null)
+  const [subjects, toggleSubject] = useSubjects()
+  // spegnendo una materia se ne chiude anche il pannello
+  useEffect(() => {
+    setPanel((p) => (SUBJECTS.some((s) => s.id === p) && !subjects.includes(p) ? null : p))
+  }, [subjects])
   const [accountTab, setAccountTab] = useState(null)
   const [tools, setTools] = useState({})
   const [classOpen, setClassOpen] = useState([])
@@ -292,6 +301,7 @@ export default function App() {
         const nv = { scrollX: appState.scrollX, scrollY: appState.scrollY, zoom: appState.zoom.value, w: appState.width, h: appState.height }
         return v.scrollX === nv.scrollX && v.scrollY === nv.scrollY && v.zoom === nv.zoom && v.w === nv.w && v.h === nv.h ? v : nv
       })
+      if (apiRef.current) restoreCableStyle(apiRef.current, appState)
       const ids = Object.keys(appState.selectedElementIds || {})
       const sel = ids.length === 1 ? elements.find((e) => e.id === ids[0]) || null : null
       setSelected((s) => (s === sel ? s : sel))
@@ -705,11 +715,13 @@ export default function App() {
     )
   }
 
+  // prima le materie accese, poi gli strumenti di tutti; in fondo il pulsante "Materie"
   const RAIL = [
-    ['math', 'Matematica', 'math'],
+    ...SUBJECTS.filter((s) => subjects.includes(s.id)).map((s) => [s.id, s.rail, s.icon]),
     ['web', 'Web', 'globe'],
     ['class', 'Classe', 'class'],
     ['artcraft', 'ArtCraft', 'palette'],
+    ['materie', 'Materie', 'book'],
   ]
 
   const bgDef = getBackground(page?.bg)
@@ -841,6 +853,8 @@ export default function App() {
       </div>
 
       {/* pannelli */}
+      {xapi && panel === 'reti' && <NetPanel api={xapi} onClose={() => setPanel(null)} />}
+      {panel === 'materie' && <SubjectsPanel enabled={subjects} toggle={toggleSubject} onClose={() => setPanel(null)} />}
       {xapi && panel === 'math' && <MathPanel api={xapi} onClose={() => setPanel(null)} tools={tools} toggleTool={toggleTool} setBackground={setBackground} selected={selected} />}
       {xapi && panel === 'web' && <WebPanel api={xapi} onClose={() => setPanel(null)} shareLink={share ? new URL(`?v=${share}`, document.baseURI).href : ''} />}
       {xapi && panel === 'class' && (
