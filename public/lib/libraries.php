@@ -67,7 +67,19 @@ final class Libraries
             return null;
         }
         $src = $data['libraryItems'] ?? $data['library'] ?? null;
-        if (!is_array($src) || count($src) === 0 || count($src) > self::MAX_ITEMS) {
+        if (!is_array($src) || count($src) === 0) {
+            return null;
+        }
+        return self::normalizeItems($src, false);
+    }
+
+    /**
+     * Controlla un elenco di oggetti di libreria (v1 o v2). Con $keepStatus si conserva lo stato
+     * "published"/"unpublished" scelto in Excalidraw (serve per la libreria personale).
+     */
+    public static function normalizeItems(array $src, bool $keepStatus): ?array
+    {
+        if (!array_is_list($src) || count($src) > self::MAX_ITEMS) {
             return null;
         }
         $items = [];
@@ -88,7 +100,7 @@ final class Libraries
             $item = [
                 'id'       => (!$isList && is_string($it['id'] ?? null) && preg_match('/^[A-Za-z0-9_-]{1,64}$/', $it['id']))
                     ? $it['id'] : bin2hex(random_bytes(10)),
-                'status'   => 'published',
+                'status'   => ($keepStatus && !$isList && ($it['status'] ?? '') === 'unpublished') ? 'unpublished' : 'published',
                 'elements' => $elements,
                 'created'  => (!$isList && is_int($it['created'] ?? null)) ? $it['created'] : (int) (microtime(true) * 1000),
             ];
@@ -241,8 +253,8 @@ final class Libraries
         return self::validPath($s) && substr($s, -14) === '.excalidrawlib';
     }
 
-    /** Installa una libreria del catalogo: si accettano solo origini presenti nel catalogo. */
-    public function installFromCatalog(string $source): void
+    /** Scarica una libreria del catalogo (solo origini presenti nel catalogo): [voce, oggetti]. */
+    public function fetchFromCatalog(string $source): array
     {
         $entry = null;
         foreach ($this->catalog() as $e) {
@@ -258,11 +270,47 @@ final class Libraries
         if ($items === null) {
             throw new RuntimeException('Il file scaricato non è una libreria Excalidraw valida');
         }
+        return [$entry, $items];
+    }
+
+    /** Installa per tutti una libreria del catalogo. */
+    public function installFromCatalog(string $source): void
+    {
+        [$entry, $items] = $this->fetchFromCatalog($source);
         $this->install($items, [
             'name'        => $entry['name'],
             'description' => $entry['description'],
             'author'      => $entry['author'],
             'source'      => $source,
         ]);
+    }
+
+    // ---------- libreria personale di un utente ----------
+
+    public const MAX_PERSONAL = 10 * 1024 * 1024;
+
+    private static function personalFile(string $user): string
+    {
+        return "boards/$user/library.json";
+    }
+
+    /** Oggetti della libreria personale in JSON, oppure "null" se l'utente non l'ha mai salvata. */
+    public function personalJson(string $user): string
+    {
+        $file = $this->store->path(self::personalFile($user));
+        $raw = is_file($file) ? file_get_contents($file) : false;
+        return is_string($raw) && $raw !== '' ? $raw : 'null';
+    }
+
+    public function savePersonal(string $user, array $items): void
+    {
+        $json = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($json === false) {
+            throw new RuntimeException('Libreria non valida');
+        }
+        if (strlen($json) > self::MAX_PERSONAL) {
+            throw new RuntimeException('La tua libreria supera ' . (self::MAX_PERSONAL >> 20) . ' MB: togli qualche oggetto');
+        }
+        $this->store->writeRaw(self::personalFile($user), $json);
     }
 }

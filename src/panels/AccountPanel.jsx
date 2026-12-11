@@ -3,6 +3,7 @@ import qrcode from 'qrcode-generator'
 import Panel, { Section } from './Panel.jsx'
 import { Icon } from '../icons.jsx'
 import { api, shareUrl } from '../lib/api.js'
+import CatalogBrowser from './LibraryCatalog.jsx'
 
 const mb = (b) => (b / 1048576).toLocaleString('it-IT', { maximumFractionDigits: 1 })
 const when = (iso) => {
@@ -228,13 +229,11 @@ function Admin({ me }) {
   )
 }
 
-const CATALOG_FILES = 'https://libraries.excalidraw.com/libraries/'
 const kb = (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} kB` : `${mb(b)} MB`)
 
 function Libraries() {
   const [libs, setLibs] = useState(null)
-  const [catalog, setCatalog] = useState(null)
-  const [q, setQ] = useState('')
+  const [catalog, setCatalog] = useState(false)
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
   const [msg, setMsg] = useState('')
@@ -255,17 +254,6 @@ function Libraries() {
       setBusy('')
     }
   }
-  const openCatalog = async () => {
-    setBusy('catalog')
-    setErr('')
-    try {
-      setCatalog((await api.libCatalog()).catalog)
-    } catch (e) {
-      setErr(e.message)
-    } finally {
-      setBusy('')
-    }
-  }
   const upload = async (e) => {
     const f = e.target.files?.[0]
     e.target.value = ''
@@ -279,11 +267,6 @@ function Libraries() {
   }
 
   const installed = new Set((libs || []).map((l) => l.source).filter(Boolean))
-  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const found = (catalog || []).filter((c) => {
-    const hay = `${c.name} ${c.description} ${c.author}`.toLowerCase()
-    return words.every((w) => hay.includes(w))
-  })
 
   return (
     <div className="libs">
@@ -312,8 +295,8 @@ function Libraries() {
           <input type="file" accept=".excalidrawlib,.json,application/json" onChange={upload} hidden disabled={!!busy} />
         </label>
         {!catalog && (
-          <button type="button" className="btn" onClick={openCatalog} disabled={!!busy}>
-            {busy === 'catalog' ? 'Apro il catalogo…' : 'Sfoglia il catalogo di Excalidraw'}
+          <button type="button" className="btn" onClick={() => setCatalog(true)} disabled={!!busy}>
+            Sfoglia il catalogo di Excalidraw
           </button>
         )}
       </div>
@@ -321,32 +304,15 @@ function Libraries() {
       {err && <p className="error" role="alert">{err}</p>}
 
       {catalog && (
-        <>
-          <label className="field"><span>Cerca tra {catalog.length} librerie (i nomi sono quasi tutti in inglese)</span>
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="es. arrows, flowchart, network, science" />
-          </label>
-          <ul className="lib-catalog">
-            {found.slice(0, 40).map((c) => {
-              const has = installed.has(c.source)
-              return (
-                <li key={c.source}>
-                  {c.preview && <img src={CATALOG_FILES + c.preview} alt="" loading="lazy" referrerPolicy="no-referrer" />}
-                  <div className="lib-meta">
-                    <strong>{c.name}</strong>
-                    {c.author && <small>{c.author}</small>}
-                    {c.description && <p>{c.description}</p>}
-                  </div>
-                  <button type="button" className={`btn ${has ? '' : 'btn--primary'}`} disabled={!!busy}
-                    onClick={() => run(c.source, () => api.libInstall(c.source), has ? `«${c.name}» aggiornata.` : `«${c.name}» installata.`)}>
-                    {busy === c.source ? '…' : has ? 'Aggiorna' : 'Installa'}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-          {found.length > 40 && <p className="muted small">Ne mostro 40 su {found.length}: affina la ricerca.</p>}
-          {found.length === 0 && <p className="muted">Nessuna libreria trovata.</p>}
-        </>
+        <CatalogBrowser actions={(c) => {
+          const has = installed.has(c.source)
+          return (
+            <button type="button" className={`btn ${has ? '' : 'btn--primary'}`} disabled={!!busy}
+              onClick={() => run(c.source, () => api.libInstall(c.source), has ? `«${c.name}» aggiornata.` : `«${c.name}» installata.`)}>
+              {busy === c.source ? '…' : has ? 'Aggiorna' : 'Installa'}
+            </button>
+          )
+        }} />
       )}
     </div>
   )

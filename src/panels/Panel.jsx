@@ -1,8 +1,8 @@
 import { Icon } from '../icons.jsx'
 
-export default function Panel({ title, intro, onClose, children }) {
+export default function Panel({ title, intro, onClose, children, side }) {
   return (
-    <aside className="panel" aria-label={title}>
+    <aside className={`panel${side === 'left' ? ' panel--left' : ''}`} aria-label={title}>
       <header className="panel-head">
         <h2>{title}</h2>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Chiudi il pannello">

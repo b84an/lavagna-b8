@@ -27,6 +27,12 @@ export const localBoard = {
   clear: () => tx('readwrite', (s) => s.delete('current')),
 }
 
+// Libreria personale di chi usa la lavagna senza account.
+export const localLibrary = {
+  load: () => tx('readonly', (s) => s.get('library')).catch(() => null),
+  save: (items) => tx('readwrite', (s) => s.put(items, 'library')),
+}
+
 // Preferenze piccole (elenco della classe, impostazioni): restano nel browser.
 export const prefs = {
   get(key, fallback) {

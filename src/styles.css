@@ -205,6 +205,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   animation: panel-in 0.18s ease-out;
 }
 @keyframes panel-in { from { opacity: 0; transform: translateX(12px); } }
+/* accanto alla Libreria di Excalidraw, che sta a destra: il pannello va a sinistra */
+.panel--left { right: auto; left: 16px; }
 .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 12px 6px 20px; }
 .panel-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
 .panel-intro { margin: 0 20px 6px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
@@ -582,3 +584,4 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
 .lib-catalog li { display: grid; grid-template-columns: 84px 1fr auto; gap: .6rem; align-items: center; padding: .4rem; border: 1px solid var(--line); border-radius: 10px; }
 .lib-catalog img { width: 84px; height: 60px; object-fit: contain; background: #fff; border-radius: 6px; }
 .lib-catalog li:not(:has(img)) { grid-template-columns: 1fr auto; }
+.lib-buttons { display: flex; flex-direction: column; gap: .3rem; }

@@ -7,6 +7,10 @@
  * POST api.php?a=logout
  * POST api.php?a=password  {old,new}
  * GET  api.php?a=list                     elenco lavagne dell'utente
+ * GET  api.php?a=my_library               libreria personale (items: null se mai salvata)
+ * POST api.php?a=my_library_save {items}  la sostituisce
+ * GET  api.php?a=lib_catalog              catalogo di libraries.excalidraw.com
+ * POST api.php?a=lib_fetch {source}       oggetti di una libreria del catalogo (non la installa)
  * GET  api.php?a=load&id=ID
  * POST api.php?a=save      {id?, board}   crea o aggiorna
  * POST api.php?a=delete    {id}
@@ -18,7 +22,6 @@
  * POST api.php?a=user_create {username,password,admin,quota_mb}
  * POST api.php?a=user_update {username,password?,admin?,quota_mb?,disabled?}
  * POST api.php?a=user_delete {username}
- * GET  api.php?a=lib_catalog              catalogo di libraries.excalidraw.com
  * POST api.php?a=lib_install {source}     installa dal catalogo
  * POST api.php?a=lib_upload  {name, content}  installa un file .excalidrawlib
  * POST api.php?a=lib_remove  {id}
@@ -439,8 +442,40 @@ switch ($action) {
         echo '{"items":' . (new Libraries($store))->itemsJson() . '}';
         exit;
 
+    case 'my_library':
+        $u = requireUser($store);
+        http_response_code(200);
+        echo '{"items":' . (new Libraries($store))->personalJson($u['name']) . '}';
+        exit;
+
+    case 'my_library_save':
+        if ($method !== 'POST') fail('Metodo non valido', 405);
+        $u = requireUser($store);
+        $items = $body['items'] ?? null;
+        if (!is_array($items)) fail('Libreria non valida');
+        $items = $items === [] ? [] : Libraries::normalizeItems($items, true);
+        if ($items === null) fail('Libreria non valida');
+        try {
+            (new Libraries($store))->savePersonal($u['name'], $items);
+        } catch (RuntimeException $e) {
+            fail($e->getMessage(), 413);
+        }
+        out(['ok' => true]);
+
+    case 'lib_fetch':
+        if ($method !== 'POST') fail('Metodo non valido', 405);
+        requireUser($store);
+        $source = str($body, 'source');
+        if (!Libraries::validSource($source)) fail('Libreria non valida');
+        try {
+            [$entry, $items] = (new Libraries($store))->fetchFromCatalog($source);
+        } catch (RuntimeException $e) {
+            fail($e->getMessage(), 502);
+        }
+        out(['name' => $entry['name'], 'items' => $items]);
+
     case 'lib_catalog':
-        requireAdmin($store);
+        requireUser($store);
         try {
             out(['catalog' => (new Libraries($store))->catalog()]);
         } catch (RuntimeException $e) {

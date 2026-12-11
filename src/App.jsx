@@ -9,7 +9,7 @@ import {
   getSceneVersion,
 } from '@excalidraw/excalidraw'
 import { api as server } from './lib/api.js'
-import { localBoard } from './lib/localstore.js'
+import { localBoard, localLibrary } from './lib/localstore.js'
 import { BACKGROUNDS, getBackground, paintBackground } from './lib/backgrounds.js'
 import { uid, blobToDataURL, insertImage, WIDGET_PREFIX } from './lib/elements.js'
 import { downloadPagePNG, printPDF, pdfToImages, downloadBlob, safeName, renderPage } from './lib/exporter.js'
@@ -33,6 +33,7 @@ import WebPanel from './panels/WebPanel.jsx'
 import ClassPanel from './panels/ClassPanel.jsx'
 import ArtCraftPanel from './panels/ArtCraftPanel.jsx'
 import AccountPanel from './panels/AccountPanel.jsx'
+import LibraryPanel from './panels/LibraryPanel.jsx'
 
 // ---------------------------------------------------------------- modello
 
@@ -437,28 +438,83 @@ export default function App() {
     [scheduleSave],
   )
 
-  // librerie condivise installate dall'amministratore: finiscono nella Libreria di Excalidraw
+  // Libreria di Excalidraw = librerie condivise (installate dall'amministratore, id stabili
+  // assegnati dal server) + libreria personale (nell'account, o nel browser per chi è anonimo).
+  // Si salva solo la parte personale, e solo dopo averla caricata: prima Excalidraw è vuota.
+  const sharedLib = useRef(new Set())
+  const libReady = useRef(false)
+  const libSave = useRef({ timer: 0, run: null })
+  const userName = user?.name || null
   useEffect(() => {
     if (!xapi || readOnly) return
     let alive = true
-    // Gli oggetti condivisi hanno id stabili (li assegna il server): a ogni aggiornamento si
-    // sostituiscono quelli caricati prima e restano gli oggetti personali dell'utente.
-    let shared = new Set()
-    const load = () => server.libraryItems()
+    libReady.current = false
+    ;(async () => {
+      const shared = await server.libraryItems().then((r) => r.items, () => [])
+      let mine = null
+      if (userName) {
+        mine = await server.myLibrary().then((r) => r.items, () => undefined)
+        if (mine === undefined) return // server irraggiungibile: meglio non salvare sopra
+        // primo accesso: si porta nell'account quello che si era raccolto da anonimi
+        if (mine === null) mine = await localLibrary.load()
+      } else {
+        mine = await localLibrary.load()
+      }
+      if (!alive) return
+      sharedLib.current = new Set(shared.map((i) => i.id))
+      const own = (Array.isArray(mine) ? mine : []).filter((i) => !sharedLib.current.has(i.id))
+      await xapi.updateLibrary({ libraryItems: [...shared, ...own], merge: false, defaultStatus: 'published' })
+      if (alive) libReady.current = true
+    })().catch(() => {})
+    // l'amministratore ha cambiato le librerie condivise: si sostituiscono, le personali restano
+    const reloadShared = () => server.libraryItems()
       .then((r) => {
-        if (!alive || (!r.items.length && !shared.size)) return
-        const prev = shared
-        shared = new Set(r.items.map((i) => i.id))
+        if (!alive || !libReady.current) return
+        const prev = sharedLib.current
+        const next = new Set(r.items.map((i) => i.id))
+        sharedLib.current = next
         return xapi.updateLibrary({
-          libraryItems: (cur) => [...r.items, ...cur.filter((i) => !prev.has(i.id) && !shared.has(i.id))],
+          libraryItems: (cur) => [...r.items, ...cur.filter((i) => !prev.has(i.id) && !next.has(i.id))],
           defaultStatus: 'published',
         })
       })
       .catch(() => {})
-    load()
-    window.addEventListener('b8:libraries', load)
-    return () => { alive = false; window.removeEventListener('b8:libraries', load) }
-  }, [xapi, readOnly])
+    window.addEventListener('b8:libraries', reloadShared)
+    return () => {
+      alive = false
+      libReady.current = false
+      window.removeEventListener('b8:libraries', reloadShared)
+      // un salvataggio in attesa va fatto subito, per l'utente di prima
+      clearTimeout(libSave.current.timer)
+      libSave.current.run?.()
+      libSave.current.run = null
+    }
+  }, [xapi, readOnly, userName])
+
+  const onLibraryChange = useCallback((items) => {
+    if (!libReady.current) return
+    const own = items.filter((i) => !sharedLib.current.has(i.id))
+    const toServer = !!userRef.current
+    clearTimeout(libSave.current.timer)
+    libSave.current.run = () => {
+      libSave.current.run = null
+      const p = toServer ? server.myLibrarySave(own) : localLibrary.save(own)
+      p.catch((e) => apiRef.current?.setToast({ message: `Libreria non salvata: ${e?.message || 'errore'}` }))
+    }
+    libSave.current.timer = setTimeout(() => libSave.current.run?.(), 800)
+  }, [])
+
+  // «Sfoglia librerie» di Excalidraw porterebbe su libraries.excalidraw.com: apre il nostro pannello.
+  useEffect(() => {
+    const onClick = (e) => {
+      if (!e.target.closest?.('.library-menu-browse-button')) return
+      e.preventDefault()
+      e.stopPropagation()
+      setPanel('libraries')
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [])
 
   // miniature iniziali
   useEffect(() => {
@@ -762,6 +818,7 @@ export default function App() {
           excalidrawAPI={onApi}
           initialData={initialData}
           onChange={onChange}
+          onLibraryChange={readOnly ? undefined : onLibraryChange}
           langCode="it-IT"
           theme="light"
           viewModeEnabled={readOnly}
@@ -902,6 +959,15 @@ export default function App() {
         />
       )}
       {panel === 'artcraft' && <ArtCraftPanel onClose={() => setPanel(null)} />}
+      {xapi && panel === 'libraries' && !readOnly && (
+        <LibraryPanel
+          xapi={xapi}
+          user={user}
+          isShared={(id) => sharedLib.current.has(id)}
+          onLogin={() => { setAccountTab(null); setPanel('account') }}
+          onClose={() => setPanel(null)}
+        />
+      )}
       {panel === 'account' && (
         <AccountPanel
           key={(user?.name || '-') + (accountTab || '')}
