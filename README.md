@@ -16,6 +16,7 @@ Si usa senza installare nulla, anche alla LIM.
 | **Geometria** | righello, squadra, goniometro e compasso veri: si trascinano, si ruotano e disegnano (linee lungo il bordo, angoli misurati, archi e cerchi di raggio preciso) |
 | **Matematica** | grafici di funzione (`x^2-3; sin(x)`, virgola decimale e moltiplicazione implicita), formule LaTeX con KaTeX, frazioni da manipolare (torta e barra), retta dei numeri |
 | **Il web in classe** | schede di Wikipedia con fonte, immagini libere da Wikimedia Commons con autore e licenza, video YouTube/Vimeo e siti (GeoGebra, PhET…) dentro la lavagna, mappe OpenStreetMap, QR code |
+| **Geografia** (materia da accendere) | carte mute di Italia (regioni, laghi, fiumi), Europa e mondo; zone o gruppi evidenziati, colori per ripartizioni ISTAT, UE o continenti, meridiani e paralleli, scala; nomi sulla carta o in elenco mescolato da trascinare; rosa dei venti e simboli cartografici |
 | **Classe** | timer con avviso sonoro, cronometro, estrazione dei nomi senza ripetizioni, gruppi casuali, semaforo del rumore, dadi |
 | **Attenzione** | tendina, riflettore, puntatore laser, presentazione a schermo intero |
 | **Accessibilità** | lettura ad alta voce dei testi, dettatura vocale, carattere Atkinson Hyperlegible, pulsanti grandi per la LIM |
@@ -84,3 +85,4 @@ Codice sotto licenza MIT. Componenti usati:
 - pdf.js (Apache 2.0)
 - qrcode-generator (MIT)
 - Atkinson Hyperlegible Next e Playwrite IT Moderna (SIL OFL 1.1, vedi `src/fonts/`)
+- Carte di [Natural Earth](https://www.naturalearthdata.com) (pubblico dominio), preparate con `scripts/geografia/build_maps.py`

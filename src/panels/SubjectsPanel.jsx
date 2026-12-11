@@ -22,7 +22,7 @@ export default function SubjectsPanel({ enabled, toggle, onClose }) {
             )
           })}
         </div>
-        <p className="muted small">In arrivo: {COMING.join(', ')}. La scelta resta salvata in questo browser.</p>
+        <p className="muted small">{COMING.length > 0 && `In arrivo: ${COMING.join(', ')}. `}La scelta resta salvata in questo browser.</p>
       </Section>
     </Panel>
   )

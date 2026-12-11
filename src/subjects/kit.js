@@ -159,9 +159,13 @@ function withLinks(els, links) {
   return all.map((e) => (bound.has(e.id) ? newElementWith(e, { boundElements: [...(e.boundElements || []), ...bound.get(e.id)] }) : e))
 }
 
-/** Converte, centra i nomi, aggiunge i collegamenti e mette tutto in un posto libero. */
-export function placeAndAdd(api, skeletons, { select = true, links = [] } = {}) {
+/**
+ * Converte, centra i nomi, aggiunge i collegamenti e mette tutto in un posto libero.
+ * adjust(els): ritocchi dopo la conversione, quando servono le misure vere dei testi.
+ */
+export function placeAndAdd(api, skeletons, { select = true, links = [], adjust } = {}) {
   let els = centerLabels(convertToExcalidrawElements(skeletons.map(withDefaults), { regenerateIds: false }))
+  if (adjust) els = adjust(els)
   if (links.length) els = withLinks(els, links)
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
   for (const e of els) {

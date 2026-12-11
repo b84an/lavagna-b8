@@ -561,3 +561,13 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
 .piano-w:active { background: var(--marker-soft); }
 .piano-b { position: absolute; top: 0; width: 4.4%; padding: 0; height: 62%; background: var(--ink); border: 0; border-radius: 0 0 4px 4px; cursor: pointer; }
 .piano-b:active { background: #44547a; }
+
+/* ---- geografia ---- */
+.geo-list { max-height: 240px; overflow-y: auto; border: 1px solid var(--line, #d0d7e2); border-radius: 8px; padding: 4px 8px; margin: 6px 0 8px; columns: 2; column-gap: 12px; }
+.geo-item { display: flex; align-items: center; gap: 6px; font-size: 14px; padding: 3px 0; break-inside: avoid; cursor: pointer; }
+.geo-item input { width: 17px; height: 17px; accent-color: var(--ink); flex: none; }
+.geo-swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--ink-3); cursor: pointer; padding: 0; }
+.geo-swatch--on { box-shadow: 0 0 0 3px var(--ink); }
+.geo-legend { list-style: none; padding: 0; margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--ink-2); }
+.geo-legend li { display: flex; align-items: center; gap: 5px; }
+.geo-dot { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--ink-3); }

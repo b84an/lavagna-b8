@@ -10,9 +10,10 @@ export const SUBJECTS = [
   { id: 'elettronica', label: 'Elettronica', rail: 'Elettronica', icon: 'bolt', hint: 'Componenti e porte logiche, fili, legge di Ohm, codice colori, serie e parallelo' },
   { id: 'chimica', label: 'Chimica', rail: 'Chimica', icon: 'flask', hint: 'Tavola periodica, schede degli elementi, massa molare, equazioni bilanciate, vetreria' },
   { id: 'musica', label: 'Musica', rail: 'Musica', icon: 'music', hint: 'Pentagramma, melodie scritte con do re mi e ascoltate, note e pause, tastiera che suona' },
+  { id: 'geografia', label: 'Geografia', rail: 'Geografia', icon: 'map', hint: 'Carte mute di Italia, Europa e mondo, zone da evidenziare, nomi da trascinare, simboli' },
 ]
 
-export const COMING = ['Geografia']
+export const COMING = []
 
 const DEFAULT = ['math']
 

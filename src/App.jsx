@@ -22,6 +22,7 @@ import InfoPanel from './panels/InfoPanel.jsx'
 import ElecPanel from './panels/ElecPanel.jsx'
 import ChemPanel from './panels/ChemPanel.jsx'
 import MusicPanel from './panels/MusicPanel.jsx'
+import GeoPanel from './panels/GeoPanel.jsx'
 import SubjectsPanel from './panels/SubjectsPanel.jsx'
 import { SUBJECTS, useSubjects } from './subjects/index.js'
 import { restoreConnectorStyle } from './subjects/kit.js'
@@ -862,6 +863,7 @@ export default function App() {
       {xapi && panel === 'elettronica' && <ElecPanel api={xapi} onClose={() => setPanel(null)} />}
       {xapi && panel === 'chimica' && <ChemPanel api={xapi} onClose={() => setPanel(null)} />}
       {xapi && panel === 'musica' && <MusicPanel api={xapi} onClose={() => setPanel(null)} />}
+      {xapi && panel === 'geografia' && <GeoPanel api={xapi} onClose={() => setPanel(null)} />}
       {panel === 'materie' && <SubjectsPanel enabled={subjects} toggle={toggleSubject} onClose={() => setPanel(null)} />}
       {xapi && panel === 'math' && <MathPanel api={xapi} onClose={() => setPanel(null)} tools={tools} toggleTool={toggleTool} setBackground={setBackground} selected={selected} />}
       {xapi && panel === 'web' && <WebPanel api={xapi} onClose={() => setPanel(null)} shareLink={share ? new URL(`?v=${share}`, document.baseURI).href : ''} />}
