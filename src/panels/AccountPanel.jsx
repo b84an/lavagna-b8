@@ -228,6 +228,130 @@ function Admin({ me }) {
   )
 }
 
+const CATALOG_FILES = 'https://libraries.excalidraw.com/libraries/'
+const kb = (b) => (b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} kB` : `${mb(b)} MB`)
+
+function Libraries() {
+  const [libs, setLibs] = useState(null)
+  const [catalog, setCatalog] = useState(null)
+  const [q, setQ] = useState('')
+  const [busy, setBusy] = useState('')
+  const [err, setErr] = useState('')
+  const [msg, setMsg] = useState('')
+  useEffect(() => { api.libraries().then((r) => setLibs(r.libraries), (e) => setErr(e.message)) }, [])
+
+  const run = async (key, p, done) => {
+    setBusy(key)
+    setErr('')
+    setMsg('')
+    try {
+      const r = await p()
+      setLibs(r.libraries)
+      window.dispatchEvent(new Event('b8:libraries'))
+      if (done) setMsg(done)
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setBusy('')
+    }
+  }
+  const openCatalog = async () => {
+    setBusy('catalog')
+    setErr('')
+    try {
+      setCatalog((await api.libCatalog()).catalog)
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setBusy('')
+    }
+  }
+  const upload = async (e) => {
+    const f = e.target.files?.[0]
+    e.target.value = ''
+    if (!f) return
+    const text = await f.text()
+    const name = f.name.replace(/\.(excalidrawlib|json)$/i, '').replace(/[-_]+/g, ' ').trim()
+    run('upload', () => api.libUpload(name, text), `«${name}» installata.`)
+  }
+  const remove = (l) => {
+    if (window.confirm(`Togliere la libreria «${l.name}» per tutti?`)) run(l.id, () => api.libRemove(l.id), `«${l.name}» rimossa. Chi ha la lavagna già aperta la vede sparire quando la ricarica.`)
+  }
+
+  const installed = new Set((libs || []).map((l) => l.source).filter(Boolean))
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const found = (catalog || []).filter((c) => {
+    const hay = `${c.name} ${c.description} ${c.author}`.toLowerCase()
+    return words.every((w) => hay.includes(w))
+  })
+
+  return (
+    <div className="libs">
+      <p className="panel-intro">Le librerie installate qui compaiono nel pulsante «Libreria» della lavagna di chiunque, anche di chi la usa senza account.</p>
+      <h4>Installate</h4>
+      {!libs && !err && <p className="muted">Caricamento…</p>}
+      {libs && libs.length === 0 && <p className="muted">Nessuna libreria installata.</p>}
+      {libs && libs.length > 0 && (
+        <ul className="board-list">
+          {libs.map((l) => (
+            <li key={l.id}>
+              <div className="board-open lib-meta">
+                <strong>{l.name}</strong>
+                <small>{l.count} {l.count === 1 ? 'oggetto' : 'oggetti'} · {kb(l.size)}{l.author ? ` · ${l.author}` : ''}{l.source ? '' : ' · caricata da file'}</small>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => remove(l)} disabled={!!busy} aria-label={`Rimuovi ${l.name}`}><Icon name="trash" size={18} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h4>Aggiungi</h4>
+      <div className="lib-actions">
+        <label className="btn">
+          <Icon name="plus" size={18} /> {busy === 'upload' ? 'Installazione…' : 'Carica un file .excalidrawlib'}
+          <input type="file" accept=".excalidrawlib,.json,application/json" onChange={upload} hidden disabled={!!busy} />
+        </label>
+        {!catalog && (
+          <button type="button" className="btn" onClick={openCatalog} disabled={!!busy}>
+            {busy === 'catalog' ? 'Apro il catalogo…' : 'Sfoglia il catalogo di Excalidraw'}
+          </button>
+        )}
+      </div>
+      {msg && <p className="muted" role="status">{msg}</p>}
+      {err && <p className="error" role="alert">{err}</p>}
+
+      {catalog && (
+        <>
+          <label className="field"><span>Cerca tra {catalog.length} librerie (i nomi sono quasi tutti in inglese)</span>
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="es. arrows, flowchart, network, science" />
+          </label>
+          <ul className="lib-catalog">
+            {found.slice(0, 40).map((c) => {
+              const has = installed.has(c.source)
+              return (
+                <li key={c.source}>
+                  {c.preview && <img src={CATALOG_FILES + c.preview} alt="" loading="lazy" referrerPolicy="no-referrer" />}
+                  <div className="lib-meta">
+                    <strong>{c.name}</strong>
+                    {c.author && <small>{c.author}</small>}
+                    {c.description && <p>{c.description}</p>}
+                  </div>
+                  <button type="button" className={`btn ${has ? '' : 'btn--primary'}`} disabled={!!busy}
+                    onClick={() => run(c.source, () => api.libInstall(c.source), has ? `«${c.name}» aggiornata.` : `«${c.name}» installata.`)}>
+                    {busy === c.source ? '…' : has ? 'Aggiorna' : 'Installa'}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          {found.length > 40 && <p className="muted small">Ne mostro 40 su {found.length}: affina la ricerca.</p>}
+          {found.length === 0 && <p className="muted">Nessuna libreria trovata.</p>}
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function AccountPanel({ user, setUser, boardId, share, setShare, onOpen, onNew, onClose, initialTab }) {
   const [tab, setTab] = useState(initialTab || 'boards')
   if (!user) {
@@ -246,7 +370,7 @@ export default function AccountPanel({ user, setUser, boardId, share, setShare, 
     setUser(null)
   }
   const tabs = [['boards', 'Le mie lavagne'], ['share', 'Condividi'], ['me', 'Account']]
-  if (user.admin) tabs.push(['admin', 'Utenti'])
+  if (user.admin) tabs.push(['admin', 'Utenti'], ['libs', 'Librerie'])
   return (
     <Panel title={user.name} onClose={onClose}>
       <div className="tabs" role="tablist">
@@ -264,6 +388,7 @@ export default function AccountPanel({ user, setUser, boardId, share, setShare, 
           </>
         )}
         {tab === 'admin' && user.admin && <Admin me={user} />}
+        {tab === 'libs' && user.admin && <Libraries />}
       </Section>
     </Panel>
   )

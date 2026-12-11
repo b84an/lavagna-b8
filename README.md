@@ -17,6 +17,7 @@ Si usa senza installare nulla, anche alla LIM.
 | **Matematica** | grafici di funzione (`x^2-3; sin(x)`, virgola decimale e moltiplicazione implicita), formule LaTeX con KaTeX, frazioni da manipolare (torta e barra), retta dei numeri |
 | **Il web in classe** | schede di Wikipedia con fonte, immagini libere da Wikimedia Commons con autore e licenza, video YouTube/Vimeo e siti (GeoGebra, PhET…) dentro la lavagna, mappe OpenStreetMap, QR code |
 | **Geografia** (materia da accendere) | carte mute di Italia (regioni, laghi, fiumi), Europa e mondo; zone o gruppi evidenziati, colori per ripartizioni ISTAT, UE o continenti, meridiani e paralleli, scala; nomi sulla carta o in elenco mescolato da trascinare; rosa dei venti e simboli cartografici |
+| **Librerie condivise** | l'amministratore installa librerie Excalidraw dal catalogo di libraries.excalidraw.com o da un file `.excalidrawlib` (Account → Librerie); compaiono nella «Libreria» di chiunque usi la lavagna, anche senza account |
 | **Classe** | timer con avviso sonoro, cronometro, estrazione dei nomi senza ripetizioni, gruppi casuali, semaforo del rumore, dadi |
 | **Attenzione** | tendina, riflettore, puntatore laser, presentazione a schermo intero |
 | **Accessibilità** | lettura ad alta voce dei testi, dettatura vocale, carattere Atkinson Hyperlegible, pulsanti grandi per la LIM |
@@ -25,7 +26,7 @@ Si usa senza installare nulla, anche alla LIM.
 
 ## Requisiti
 
-- PHP 8.1 o successivo (nessuna estensione particolare), Apache con `AllowOverride All` (o regole equivalenti)
+- PHP 8.1 o successivo; l'estensione curl serve solo per installare librerie dal catalogo di Excalidraw (senza, si caricano da file), Apache con `AllowOverride All` (o regole equivalenti)
 - Node.js 20+ solo per la build
 
 ## Installazione

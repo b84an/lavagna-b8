@@ -437,6 +437,29 @@ export default function App() {
     [scheduleSave],
   )
 
+  // librerie condivise installate dall'amministratore: finiscono nella Libreria di Excalidraw
+  useEffect(() => {
+    if (!xapi || readOnly) return
+    let alive = true
+    // Gli oggetti condivisi hanno id stabili (li assegna il server): a ogni aggiornamento si
+    // sostituiscono quelli caricati prima e restano gli oggetti personali dell'utente.
+    let shared = new Set()
+    const load = () => server.libraryItems()
+      .then((r) => {
+        if (!alive || (!r.items.length && !shared.size)) return
+        const prev = shared
+        shared = new Set(r.items.map((i) => i.id))
+        return xapi.updateLibrary({
+          libraryItems: (cur) => [...r.items, ...cur.filter((i) => !prev.has(i.id) && !shared.has(i.id))],
+          defaultStatus: 'published',
+        })
+      })
+      .catch(() => {})
+    load()
+    window.addEventListener('b8:libraries', load)
+    return () => { alive = false; window.removeEventListener('b8:libraries', load) }
+  }, [xapi, readOnly])
+
   // miniature iniziali
   useEffect(() => {
     if (!ready || !xapi) return

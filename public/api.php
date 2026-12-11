@@ -18,6 +18,13 @@
  * POST api.php?a=user_create {username,password,admin,quota_mb}
  * POST api.php?a=user_update {username,password?,admin?,quota_mb?,disabled?}
  * POST api.php?a=user_delete {username}
+ * GET  api.php?a=lib_catalog              catalogo di libraries.excalidraw.com
+ * POST api.php?a=lib_install {source}     installa dal catalogo
+ * POST api.php?a=lib_upload  {name, content}  installa un file .excalidrawlib
+ * POST api.php?a=lib_remove  {id}
+ * Pubbliche:
+ * GET  api.php?a=libraries                elenco delle librerie installate
+ * GET  api.php?a=library_items            tutti i loro oggetti, per la Libreria di Excalidraw
  *
  * Le richieste POST richiedono l'intestazione X-CSRF con il token ricevuto da "me".
  */
@@ -25,6 +32,7 @@ declare(strict_types=1);
 
 $config = require __DIR__ . '/config.php';
 require __DIR__ . '/lib/store.php';
+require __DIR__ . '/lib/libraries.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -420,6 +428,54 @@ switch ($action) {
             $store->deleteUserData($name);
         });
         out(['users' => publicUserList($store)]);
+
+    // ---------- librerie condivise ----------
+
+    case 'libraries':
+        out(['libraries' => (new Libraries($store))->publicList()]);
+
+    case 'library_items':
+        http_response_code(200);
+        echo '{"items":' . (new Libraries($store))->itemsJson() . '}';
+        exit;
+
+    case 'lib_catalog':
+        requireAdmin($store);
+        try {
+            out(['catalog' => (new Libraries($store))->catalog()]);
+        } catch (RuntimeException $e) {
+            fail($e->getMessage(), 502);
+        }
+
+    case 'lib_install':
+    case 'lib_upload':
+    case 'lib_remove':
+        if ($method !== 'POST') fail('Metodo non valido', 405);
+        requireAdmin($store);
+        $libs = new Libraries($store);
+        try {
+            if ($action === 'lib_install') {
+                $source = str($body, 'source');
+                if (!Libraries::validSource($source)) fail('Libreria non valida');
+                $libs->installFromCatalog($source);
+            } elseif ($action === 'lib_upload') {
+                $content = $body['content'] ?? null;
+                if (!is_string($content) || strlen($content) > Libraries::MAX_BYTES) {
+                    fail('Il file deve essere un .excalidrawlib di al massimo ' . (Libraries::MAX_BYTES >> 20) . ' MB');
+                }
+                $items = Libraries::normalize($content);
+                if ($items === null) fail('Questo file non è una libreria Excalidraw (.excalidrawlib)');
+                $name = Libraries::cut(str($body, 'name'), 80) ?: 'Libreria caricata';
+                $libs->install($items, ['name' => $name, 'description' => '', 'author' => '', 'source' => '']);
+            } else {
+                $id = str($body, 'id');
+                if (!Store::validId($id)) fail('Libreria non valida');
+                $libs->remove($id);
+            }
+        } catch (RuntimeException $e) {
+            fail($e->getMessage(), $action === 'lib_install' ? 502 : 400);
+        }
+        out(['libraries' => $libs->publicList()]);
 
     default:
         fail('Azione sconosciuta', 404);

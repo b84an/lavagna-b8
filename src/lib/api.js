@@ -40,6 +40,12 @@ export const api = {
   userCreate: (u) => call('user_create', { method: 'POST', body: u }),
   userUpdate: (u) => call('user_update', { method: 'POST', body: u }),
   userDelete: (username) => call('user_delete', { method: 'POST', body: { username } }),
+  libraries: () => call('libraries'),
+  libraryItems: () => call('library_items'),
+  libCatalog: () => call('lib_catalog'),
+  libInstall: (source) => call('lib_install', { method: 'POST', body: { source } }),
+  libUpload: (name, content) => call('lib_upload', { method: 'POST', body: { name, content } }),
+  libRemove: (id) => call('lib_remove', { method: 'POST', body: { id } }),
 }
 
 export function shareUrl(token) {
