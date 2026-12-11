@@ -133,6 +133,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   content: ''; position: absolute; inset: 6px 3px; z-index: -1; border-radius: 6px 12px 5px 14px;
   background: var(--marker); transform: rotate(-3deg) skewX(-6deg);
 }
+/* con la Libreria di Excalidraw aperta (larga 302px) barra e pannelli si spostano alla sua sinistra */
+.app--sidebar { --sidebar-w: 302px; }
+.app--sidebar .rail { right: calc(var(--sidebar-w) + 8px); }
+.rail { transition: right .18s ease-out; }
+.app--sidebar .panel:not(.panel--left) { right: calc(var(--sidebar-w) + var(--rail-w) + 20px); }
 .rail-sep { height: 1px; margin: 6px 10px; background: rgba(255, 255, 255, 0.16); }
 
 /* ---------- In alto a destra: titolo, stato, account ---------- */
@@ -448,6 +453,9 @@ kbd { font: 700 12px var(--ui); padding: 2px 6px; border-radius: 5px; border: 1p
   .pg-strip { display: none; }
   .panel { top: auto; bottom: 0; right: 0; left: 0; width: auto; max-height: 72vh; border-radius: 18px 18px 0 0; }
   .class-card { width: min(320px, calc(100vw - 16px)); }
+  /* qui la Libreria occupa quasi tutto lo schermo: la barra si nasconde finché è aperta */
+  .app--sidebar .rail { display: none; }
+  .app--sidebar .panel:not(.panel--left) { right: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

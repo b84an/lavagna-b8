@@ -149,6 +149,7 @@ export default function App() {
 
   const [view, setView] = useState({ scrollX: 0, scrollY: 0, zoom: 1, w: window.innerWidth, h: window.innerHeight })
   const [panel, setPanel] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false) // Libreria di Excalidraw aperta a destra
   const [subjects, toggleSubject] = useSubjects()
   // spegnendo una materia se ne chiude anche il pannello
   useEffect(() => {
@@ -311,6 +312,7 @@ export default function App() {
       const ids = Object.keys(appState.selectedElementIds || {})
       const sel = ids.length === 1 ? elements.find((e) => e.id === ids[0]) || null : null
       setSelected((s) => (s === sel ? s : sel))
+      setSidebarOpen(!!appState.openSidebar)
       const ver = getSceneVersion(elements)
       if (versionRef.current === -1) {
         versionRef.current = ver
@@ -811,7 +813,7 @@ export default function App() {
   const bgDef = getBackground(page?.bg)
 
   return (
-    <div className={`app ${bgDef.dark ? 'app--dark-bg' : ''} ${presenting ? 'app--presenting' : ''} ${readOnly ? 'app--readonly' : ''}`} ref={hostRef} onDropCapture={onDropCapture}>
+    <div className={`app ${bgDef.dark ? 'app--dark-bg' : ''} ${presenting ? 'app--presenting' : ''} ${readOnly ? 'app--readonly' : ''} ${sidebarOpen ? 'app--sidebar' : ''}`} ref={hostRef} onDropCapture={onDropCapture}>
       <BgCanvas bg={page?.bg} view={view} />
       <div className="excalidraw-host">
         <Excalidraw
