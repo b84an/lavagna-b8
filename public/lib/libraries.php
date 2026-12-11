@@ -302,7 +302,8 @@ final class Libraries
         return is_string($raw) && $raw !== '' ? $raw : 'null';
     }
 
-    public function savePersonal(string $user, array $items): void
+    /** $quotaMb = spazio dell'utente (0 = senza limite): la libreria conta insieme alle lavagne. */
+    public function savePersonal(string $user, array $items, int $quotaMb): void
     {
         $json = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if ($json === false) {
@@ -311,6 +312,14 @@ final class Libraries
         if (strlen($json) > self::MAX_PERSONAL) {
             throw new RuntimeException('La tua libreria supera ' . (self::MAX_PERSONAL >> 20) . ' MB: togli qualche oggetto');
         }
-        $this->store->writeRaw(self::personalFile($user), $json);
+        $this->store->locked(function () use ($user, $json, $quotaMb) {
+            clearstatcache();
+            $file = $this->store->path(self::personalFile($user));
+            $old = is_file($file) ? (int) filesize($file) : 0;
+            if ($quotaMb > 0 && $this->store->usedBytes($user) - $old + strlen($json) > $quotaMb * 1024 * 1024) {
+                throw new RuntimeException('Spazio esaurito (' . $quotaMb . ' MB): togli qualche oggetto dalla libreria o elimina qualche lavagna');
+            }
+            $this->store->writeRaw(self::personalFile($user), $json);
+        });
     }
 }

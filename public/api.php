@@ -456,7 +456,7 @@ switch ($action) {
         $items = $items === [] ? [] : Libraries::normalizeItems($items, true);
         if ($items === null) fail('Libreria non valida');
         try {
-            (new Libraries($store))->savePersonal($u['name'], $items);
+            (new Libraries($store))->savePersonal($u['name'], $items, $u['quota_mb']);
         } catch (RuntimeException $e) {
             fail($e->getMessage(), 413);
         }

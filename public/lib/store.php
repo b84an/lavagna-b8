@@ -139,7 +139,9 @@ final class Store
         foreach ($this->boardIndex($user) as $meta) {
             $sum += (int) ($meta['size'] ?? 0);
         }
-        return $sum;
+        // anche la libreria personale occupa spazio dell'utente
+        $lib = $this->path("boards/$user/library.json");
+        return $sum + (is_file($lib) ? (int) filesize($lib) : 0);
     }
 
     public function deleteUserData(string $user): void
